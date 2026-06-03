@@ -11,13 +11,13 @@ public class Tour {
     private int durationDays;
     private int availableSeats;
     private Location location;
-    private boolean active;
+    private TourStatus status;
 
     public Tour() {
 
     }
 
-    public Tour(Long id, String title, String description, BigDecimal price, int durationDays, int availableSeats, Location location, boolean active) {
+    public Tour(Long id, String title, String description, BigDecimal price, int durationDays, int availableSeats, Location location, TourStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -25,7 +25,7 @@ public class Tour {
         this.durationDays = durationDays;
         this.availableSeats = availableSeats;
         this.location = location;
-        this.active = active;
+        this.status = status;
     }
 
     public Long getId() {
@@ -84,26 +84,12 @@ public class Tour {
         this.location = location;
     }
 
-    public boolean isActive() {
-        return active;
+    public TourStatus getStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    @Override
-    public String toString() {
-        return "Tour{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", price=" + price +
-                ", durationDays=" + durationDays +
-                ", availableSeats=" + availableSeats +
-                ", location=" + location +
-                ", active=" + active +
-                '}';
+    public void setStatus(TourStatus status) {
+        this.status = status;
     }
 
     @Override
