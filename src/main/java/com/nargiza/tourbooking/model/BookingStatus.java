@@ -12,6 +12,10 @@ public class BookingStatus {
 
     }
 
+    public BookingStatus(Long id) {
+        this.id = id;
+    }
+
     public BookingStatus(Long id, BookingStatusName name) {
         this.id = id;
         this.name = name;

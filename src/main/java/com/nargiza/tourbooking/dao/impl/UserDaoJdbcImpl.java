@@ -1,0 +1,277 @@
+package com.nargiza.tourbooking.dao.impl;
+
+import com.nargiza.tourbooking.dao.DaoException;
+import com.nargiza.tourbooking.dao.UserDao;
+import com.nargiza.tourbooking.db.ConnectionPool;
+import com.nargiza.tourbooking.model.Role;
+import com.nargiza.tourbooking.model.User;
+import com.nargiza.tourbooking.model.enums.RoleName;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class UserDaoJdbcImpl implements UserDao {
+    private final ConnectionPool connectionPool;
+
+    private static final String BASE_SELECT =
+            "SELECT id, first_name, last_name, email, password_hash, phone_number, is_blocked, role_id FROM users ";
+
+    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
+    private static final String FIND_ALL_SQL = BASE_SELECT;
+    private static final String FIND_BY_EMAIL_SQL = BASE_SELECT + "WHERE email = ?";
+    private static final String FIND_BY_PHONE_SQL = BASE_SELECT + "WHERE phone_number = ?";
+
+    private static final String FIND_BY_ROLE_NAME_SQL =
+            "SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, u.phone_number, u.is_blocked, u.role_id " +
+                    "FROM users u JOIN roles r ON u.role_id = r.id WHERE r.name = ?";
+
+    private static final String SAVE_SQL =
+            "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+
+    private static final String DELETE_BY_ID_SQL = "DELETE FROM users WHERE id = ?";
+    private static final String BLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = true WHERE id = ?";
+    private static final String UNBLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = false WHERE id = ?";
+
+    public UserDaoJdbcImpl(ConnectionPool connectionPool) {
+        this.connectionPool = connectionPool;
+    }
+
+    private User mapRow(ResultSet rs) throws SQLException {
+        return new User(
+                rs.getLong("id"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                rs.getString("email"),
+                rs.getString("password_hash"),
+                rs.getBoolean("is_blocked"),
+                rs.getString("phone_number"),
+                new Role(rs.getLong("role_id"))
+        );
+    }
+
+    private Optional<User> findOneByString(String sql, String value, String fieldName) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setString(1, value);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return Optional.of(mapRow(rs));
+                    }
+
+                    return Optional.empty();
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find user by " + fieldName + ": " + value, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return findOneByString(FIND_BY_EMAIL_SQL, email, "email");
+    }
+
+    @Override
+    public Optional<User> findByPhoneNumber(String phoneNumber) {
+        return findOneByString(FIND_BY_PHONE_SQL, phoneNumber, "phone number");
+    }
+
+    @Override
+    public List<User> findByRoleName(RoleName roleName) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_BY_ROLE_NAME_SQL)) {
+                ps.setString(1, roleName.name());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<User> users = new ArrayList<>();
+
+                    while (rs.next()) {
+                        users.add(mapRow(rs));
+                    }
+
+                    return users;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find users by role name: " + roleName, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private void updateBlockStatus(String sql, Long id, String action) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, id);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to " + action + " user, no rows were affected: " + id);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to " + action + " user by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public void blockById(Long id) {
+        updateBlockStatus(BLOCK_BY_ID_SQL, id, "block");
+    }
+
+    @Override
+    public void unblockById(Long id) {
+        updateBlockStatus(UNBLOCK_BY_ID_SQL, id, "unblock");
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_BY_ID_SQL)) {
+                ps.setLong(1, id);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return Optional.of(mapRow(rs));
+                    }
+
+                    return Optional.empty();
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find user by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public List<User> findAll() {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
+                 ResultSet rs = ps.executeQuery()) {
+                List<User> users = new ArrayList<>();
+
+                while (rs.next()) {
+                    users.add(mapRow(rs));
+                }
+
+                return users;
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find all users", e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public User save(User user) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(SAVE_SQL)) {
+                ps.setString(1, user.getFirstName());
+                ps.setString(2, user.getLastName());
+                ps.setString(3, user.getEmail());
+                ps.setString(4, user.getPasswordHash());
+                ps.setString(5, user.getPhoneNumber());
+                ps.setBoolean(6, user.isBlocked());
+                ps.setLong(7, user.getRole().getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return new User(
+                                rs.getLong("id"),
+                                user.getFirstName(),
+                                user.getLastName(),
+                                user.getEmail(),
+                                user.getPasswordHash(),
+                                user.isBlocked(),
+                                user.getPhoneNumber(),
+                                user.getRole()
+                        );
+                    }
+
+                    throw new DaoException("Failed to save user, no id was generated");
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to save user: " + user, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(DELETE_BY_ID_SQL)) {
+                ps.setLong(1, id);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to delete user, no rows were affected: " + id);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to delete user by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+}

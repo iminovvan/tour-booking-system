@@ -17,6 +17,10 @@ public class TourStatus {
         this.name = name;
     }
 
+    public TourStatus(Long id) {
+        this.id = id;
+    }
+
     public Long getId() {
         return id;
     }

@@ -1,0 +1,276 @@
+package com.nargiza.tourbooking.dao.impl;
+
+import com.nargiza.tourbooking.dao.DaoException;
+import com.nargiza.tourbooking.dao.TourDao;
+import com.nargiza.tourbooking.db.ConnectionPool;
+import com.nargiza.tourbooking.model.Location;
+import com.nargiza.tourbooking.model.Tour;
+import com.nargiza.tourbooking.model.TourStatus;
+import com.nargiza.tourbooking.model.enums.TourStatusName;
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class TourDaoJdbcImpl implements TourDao {
+    private final ConnectionPool connectionPool;
+
+    private static final String BASE_SELECT =
+            "SELECT id, title, description, price, duration_days, available_seats, location_id, status_id FROM tours ";
+
+    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
+    private static final String FIND_ALL_SQL = BASE_SELECT;
+    private static final String FIND_BY_LOCATION_ID_SQL = BASE_SELECT + "WHERE location_id = ?";
+
+    private static final String FIND_BY_STATUS_NAME_SQL =
+            "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, t.location_id, t.status_id " +
+                    "FROM tours t JOIN tour_statuses ts ON t.status_id = ts.id WHERE ts.name = ?";
+
+    private static final String SAVE_SQL =
+            "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+
+    private static final String DELETE_BY_ID_SQL = "DELETE FROM tours WHERE id = ?";
+
+    private static final String UPDATE_STATUS_SQL =
+            "UPDATE tours SET status_id = ? WHERE id = ?";
+
+    public TourDaoJdbcImpl(ConnectionPool connectionPool) {
+        this.connectionPool = connectionPool;
+    }
+
+    private Tour mapRow(ResultSet rs) throws SQLException {
+        Long id = rs.getLong("id");
+        String title = rs.getString("title");
+        String description = rs.getString("description");
+        BigDecimal price = rs.getBigDecimal("price");
+        int durationDays = rs.getInt("duration_days");
+        int availableSeats = rs.getInt("available_seats");
+        Long locationId = rs.getLong("location_id");
+        Long statusId = rs.getLong("status_id");
+
+        return new Tour(
+                id,
+                title,
+                description,
+                price,
+                durationDays,
+                availableSeats,
+                new Location(locationId),
+                new TourStatus(statusId)
+        );
+    }
+
+    @Override
+    public List<Tour> findByLocationId(Long locationId) {
+        return findListByLong(FIND_BY_LOCATION_ID_SQL, locationId, "location id");
+    }
+
+    @Override
+    public List<Tour> findByStatusName(TourStatusName statusName) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_BY_STATUS_NAME_SQL)) {
+                ps.setString(1, statusName.name());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Tour> tours = new ArrayList<>();
+
+                    while (rs.next()) {
+                        tours.add(mapRow(rs));
+                    }
+
+                    return tours;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find tours by status name: " + statusName, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private List<Tour> findListByLong(String sql, Long value, String fieldName) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, value);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Tour> tours = new ArrayList<>();
+
+                    while (rs.next()) {
+                        tours.add(mapRow(rs));
+                    }
+
+                    return tours;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find tours by " + fieldName + ": " + value, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Optional<Tour> findById(Long id) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_BY_ID_SQL)) {
+                ps.setLong(1, id);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return Optional.of(mapRow(rs));
+                    }
+
+                    return Optional.empty();
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find tour by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public List<Tour> findAll() {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
+                 ResultSet rs = ps.executeQuery()) {
+                List<Tour> tours = new ArrayList<>();
+
+                while (rs.next()) {
+                    tours.add(mapRow(rs));
+                }
+
+                return tours;
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find all tours", e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Tour save(Tour tour) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(SAVE_SQL)) {
+                ps.setString(1, tour.getTitle());
+                ps.setString(2, tour.getDescription());
+                ps.setBigDecimal(3, tour.getPrice());
+                ps.setInt(4, tour.getDurationDays());
+                ps.setInt(5, tour.getAvailableSeats());
+                ps.setLong(6, tour.getLocation().getId());
+                ps.setLong(7, tour.getStatus().getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return new Tour(
+                                rs.getLong("id"),
+                                tour.getTitle(),
+                                tour.getDescription(),
+                                tour.getPrice(),
+                                tour.getDurationDays(),
+                                tour.getAvailableSeats(),
+                                tour.getLocation(),
+                                tour.getStatus()
+                        );
+                    }
+
+                    throw new DaoException("Failed to save tour, no id was generated");
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to save tour: " + tour, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public void updateStatus(Long tourId, Long statusId) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_STATUS_SQL)) {
+                ps.setLong(1, statusId);
+                ps.setLong(2, tourId);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to update tour status, no rows were affected: " + tourId);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update tour status by tour id: " + tourId, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(DELETE_BY_ID_SQL)) {
+                ps.setLong(1, id);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to delete tour, no rows were affected: " + id);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to delete tour by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+}

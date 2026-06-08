@@ -11,6 +11,10 @@ public class Location {
 
     }
 
+    public Location(Long id) {
+        this.id = id;
+    }
+
     public Location(Long id, String country, String city) {
         this.id = id;
         this.country = country;

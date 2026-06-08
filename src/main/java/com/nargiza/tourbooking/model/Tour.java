@@ -17,6 +17,10 @@ public class Tour {
 
     }
 
+    public Tour(Long id) {
+        this.id = id;
+    }
+
     public Tour(Long id, String title, String description, BigDecimal price, int durationDays, int availableSeats, Location location, TourStatus status) {
         this.id = id;
         this.title = title;
