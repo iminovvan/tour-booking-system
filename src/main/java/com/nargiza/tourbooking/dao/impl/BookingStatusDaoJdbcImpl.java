@@ -1,7 +1,7 @@
 package com.nargiza.tourbooking.dao.impl;
 
 import com.nargiza.tourbooking.dao.BookingStatusDao;
-import com.nargiza.tourbooking.dao.DaoException;
+import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.db.ConnectionPool;
 import com.nargiza.tourbooking.model.BookingStatus;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;

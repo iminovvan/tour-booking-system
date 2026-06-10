@@ -1,4 +1,4 @@
-package com.nargiza.tourbooking.dao;
+package com.nargiza.tourbooking.exception;
 
 public class DaoException extends RuntimeException {
 

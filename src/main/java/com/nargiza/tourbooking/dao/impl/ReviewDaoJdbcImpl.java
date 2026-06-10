@@ -1,6 +1,6 @@
 package com.nargiza.tourbooking.dao.impl;
 
-import com.nargiza.tourbooking.dao.DaoException;
+import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.dao.ReviewDao;
 import com.nargiza.tourbooking.db.ConnectionPool;
 import com.nargiza.tourbooking.model.Review;
