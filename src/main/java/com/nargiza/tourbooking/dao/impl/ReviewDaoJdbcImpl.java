@@ -25,6 +25,10 @@ public class ReviewDaoJdbcImpl implements ReviewDao {
     private static final String SAVE_SQL =
             "INSERT INTO reviews (user_id, tour_id, rating, comment) VALUES (?, ?, ?, ?) RETURNING id, created_at";
 
+    private static final String UPDATE_SQL =
+            "UPDATE reviews SET user_id = ?, tour_id = ?, rating = ?, comment = ? WHERE id = ? " +
+                    "RETURNING id, user_id, tour_id, rating, comment, created_at";
+
     private static final String DELETE_BY_ID_SQL =
             "DELETE FROM reviews WHERE id = ?";
 
@@ -223,6 +227,37 @@ public class ReviewDaoJdbcImpl implements ReviewDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save review: " + review, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Review update(Review review) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setLong(1, review.getUser().getId());
+                ps.setLong(2, review.getTour().getId());
+                ps.setInt(3, review.getRating());
+                ps.setString(4, review.getComment());
+                ps.setLong(5, review.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update review, no rows were affected: " + review.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update review: " + review, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

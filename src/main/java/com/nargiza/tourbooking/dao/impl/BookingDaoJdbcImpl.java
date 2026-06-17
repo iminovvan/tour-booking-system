@@ -28,6 +28,10 @@ public class BookingDaoJdbcImpl implements BookingDao {
             "INSERT INTO bookings (user_id, tour_id, status_id, booked_seats, total_price) " +
                     "VALUES (?, ?, ?, ?, ?) RETURNING id, created_at";
 
+    private static final String UPDATE_SQL =
+            "UPDATE bookings SET user_id = ?, tour_id = ?, status_id = ?, booked_seats = ?, total_price = ? " +
+                    "WHERE id = ? RETURNING id, user_id, tour_id, status_id, booked_seats, total_price, created_at";
+
     private static final String DELETE_BY_ID_SQL = "DELETE FROM bookings WHERE id = ?";
     private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE user_id = ?";
     private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE tour_id = ?";
@@ -195,6 +199,38 @@ public class BookingDaoJdbcImpl implements BookingDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save booking: " + booking, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Booking update(Booking booking) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setLong(1, booking.getUser().getId());
+                ps.setLong(2, booking.getTour().getId());
+                ps.setLong(3, booking.getStatus().getId());
+                ps.setInt(4, booking.getBookedSeats());
+                ps.setBigDecimal(5, booking.getTotalPrice());
+                ps.setLong(6, booking.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update booking, no rows were affected: " + booking.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update booking: " + booking, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

@@ -21,6 +21,8 @@ public class LocationDaoJdbcImpl implements LocationDao {
     private static final String FIND_BY_COUNTRY_AND_CITY_SQL =
             "SELECT id, country, city FROM locations WHERE country = ? AND city = ?";
     private static final String SAVE_SQL = "INSERT INTO locations(country, city) VALUES(?, ?) RETURNING id";
+    private static final String UPDATE_SQL =
+            "UPDATE locations SET country = ?, city = ? WHERE id = ? RETURNING id, country, city";
 
     public LocationDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
@@ -137,6 +139,35 @@ public class LocationDaoJdbcImpl implements LocationDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save location: " + location, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Location update(Location location) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setString(1, location.getCountry());
+                ps.setString(2, location.getCity());
+                ps.setLong(3, location.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update location, no rows were affected: " + location.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update location: " + location, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

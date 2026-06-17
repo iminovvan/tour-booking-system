@@ -22,6 +22,8 @@ public class FavoriteDaoJdbcImpl implements FavoriteDao {
     private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
     private static final String SAVE_SQL = "INSERT INTO favorites (user_id, tour_id) VALUES (?, ?) RETURNING id";
+    private static final String UPDATE_SQL =
+            "UPDATE favorites SET user_id = ?, tour_id = ? WHERE id = ? RETURNING id, user_id, tour_id";
     private static final String DELETE_BY_ID_SQL = "DELETE FROM favorites WHERE id = ?";
     private static final String FIND_BY_USER_ID_AND_TOUR_ID_SQL = BASE_SELECT + "WHERE user_id = ? AND tour_id = ?";
     private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE user_id = ?";
@@ -206,6 +208,35 @@ public class FavoriteDaoJdbcImpl implements FavoriteDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save a favorite: " + favorite, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Favorite update(Favorite favorite) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setLong(1, favorite.getUser().getId());
+                ps.setLong(2, favorite.getTour().getId());
+                ps.setLong(3, favorite.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update favorite, no rows were affected: " + favorite.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update favorite: " + favorite, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

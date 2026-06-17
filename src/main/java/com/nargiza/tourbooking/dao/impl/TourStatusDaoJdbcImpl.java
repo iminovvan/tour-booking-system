@@ -121,6 +121,11 @@ public class TourStatusDaoJdbcImpl implements TourStatusDao {
     }
 
     @Override
+    public TourStatus update(TourStatus entity) {
+        throw new UnsupportedOperationException("Tour statuses are fixed reference data");
+    }
+
+    @Override
     public void deleteById(Long id) {
         throw new UnsupportedOperationException("Tour statuses are fixed reference data");
     }

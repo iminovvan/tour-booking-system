@@ -118,6 +118,11 @@ public class BookingStatusDaoJdbcImpl implements BookingStatusDao {
     }
 
     @Override
+    public BookingStatus update(BookingStatus entity) {
+        throw new UnsupportedOperationException("Booking statuses are fixed reference data");
+    }
+
+    @Override
     public void deleteById(Long id) {
         throw new UnsupportedOperationException("Booking statuses are fixed reference data");
     }

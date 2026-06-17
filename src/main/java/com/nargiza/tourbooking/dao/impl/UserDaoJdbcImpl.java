@@ -34,6 +34,11 @@ public class UserDaoJdbcImpl implements UserDao {
             "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
+    private static final String UPDATE_SQL =
+            "UPDATE users SET first_name = ?, last_name = ?, email = ?, password_hash = ?, " +
+                    "phone_number = ?, is_blocked = ?, role_id = ? WHERE id = ? " +
+                    "RETURNING id, first_name, last_name, email, password_hash, phone_number, is_blocked, role_id";
+
     private static final String DELETE_BY_ID_SQL = "DELETE FROM users WHERE id = ?";
     private static final String BLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = true WHERE id = ?";
     private static final String UNBLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = false WHERE id = ?";
@@ -243,6 +248,40 @@ public class UserDaoJdbcImpl implements UserDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save user: " + user, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public User update(User user) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setString(1, user.getFirstName());
+                ps.setString(2, user.getLastName());
+                ps.setString(3, user.getEmail());
+                ps.setString(4, user.getPasswordHash());
+                ps.setString(5, user.getPhoneNumber());
+                ps.setBoolean(6, user.isBlocked());
+                ps.setLong(7, user.getRole().getId());
+                ps.setLong(8, user.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update user, no rows were affected: " + user.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update user: " + user, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

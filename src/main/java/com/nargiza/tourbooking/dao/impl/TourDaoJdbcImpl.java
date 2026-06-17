@@ -35,6 +35,11 @@ public class TourDaoJdbcImpl implements TourDao {
             "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
+    private static final String UPDATE_SQL =
+            "UPDATE tours SET title = ?, description = ?, price = ?, duration_days = ?, available_seats = ?, " +
+                    "location_id = ?, status_id = ? WHERE id = ? " +
+                    "RETURNING id, title, description, price, duration_days, available_seats, location_id, status_id";
+
     private static final String DELETE_BY_ID_SQL = "DELETE FROM tours WHERE id = ?";
 
     private static final String UPDATE_STATUS_SQL =
@@ -216,6 +221,40 @@ public class TourDaoJdbcImpl implements TourDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to save tour: " + tour, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public Tour update(Tour tour) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+                ps.setString(1, tour.getTitle());
+                ps.setString(2, tour.getDescription());
+                ps.setBigDecimal(3, tour.getPrice());
+                ps.setInt(4, tour.getDurationDays());
+                ps.setInt(5, tour.getAvailableSeats());
+                ps.setLong(6, tour.getLocation().getId());
+                ps.setLong(7, tour.getStatus().getId());
+                ps.setLong(8, tour.getId());
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapRow(rs);
+                    }
+
+                    throw new DaoException("Failed to update tour, no rows were affected: " + tour.getId());
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update tour: " + tour, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

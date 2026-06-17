@@ -119,6 +119,11 @@ public class RoleDaoJdbcImpl implements RoleDao {
     }
 
     @Override
+    public Role update(Role role) {
+        throw new UnsupportedOperationException("Roles are fixed reference data");
+    }
+
+    @Override
     public void deleteById(Long id) {
         throw new UnsupportedOperationException("Roles are fixed reference data");
     }
