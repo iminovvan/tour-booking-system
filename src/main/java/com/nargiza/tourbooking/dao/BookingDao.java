@@ -8,4 +8,5 @@ import java.util.List;
 public interface BookingDao extends CrudDao<Booking, Long> {
     List<Booking> findByUserId(Long userId);
     List<Booking> findByTourId(Long tourId);
+    void updateStatus(Long bookingId, Long statusId);
 }

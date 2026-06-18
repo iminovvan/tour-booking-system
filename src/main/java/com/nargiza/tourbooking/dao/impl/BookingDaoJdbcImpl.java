@@ -35,6 +35,8 @@ public class BookingDaoJdbcImpl implements BookingDao {
     private static final String DELETE_BY_ID_SQL = "DELETE FROM bookings WHERE id = ?";
     private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE user_id = ?";
     private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE tour_id = ?";
+    private static final String UPDATE_STATUS_SQL =
+            "UPDATE bookings SET status_id = ? WHERE id = ?";
 
     public BookingDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
@@ -231,6 +233,32 @@ public class BookingDaoJdbcImpl implements BookingDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to update booking: " + booking, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public void updateStatus(Long bookingId, Long statusId) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(UPDATE_STATUS_SQL)) {
+                ps.setLong(1, statusId);
+                ps.setLong(2, bookingId);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to update booking status, no rows were affected: " + bookingId);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to update booking status by booking id: " + bookingId, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
