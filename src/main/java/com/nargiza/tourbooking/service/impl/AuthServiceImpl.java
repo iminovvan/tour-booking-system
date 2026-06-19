@@ -65,7 +65,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new ValidationException("User does not exist"));
 
         if (user.isBlocked()) {
-            throw new ValidationException("User us blocked");
+            throw new ValidationException("User is blocked");
         }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
