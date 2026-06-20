@@ -21,15 +21,17 @@ public class TourDaoJdbcImpl implements TourDao {
     private final ConnectionPool connectionPool;
 
     private static final String BASE_SELECT =
-            "SELECT id, title, description, price, duration_days, available_seats, location_id, status_id FROM tours ";
+            "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, " +
+                    "l.id AS location_id, l.country AS location_country, l.city AS location_city, " +
+                    "ts.id AS status_id, ts.name AS status_name " +
+                    "FROM tours t " +
+                    "JOIN locations l ON t.location_id = l.id " +
+                    "JOIN tour_statuses ts ON t.status_id = ts.id ";
 
-    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
+    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE t.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
-    private static final String FIND_BY_LOCATION_ID_SQL = BASE_SELECT + "WHERE location_id = ?";
-
-    private static final String FIND_BY_STATUS_NAME_SQL =
-            "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, t.location_id, t.status_id " +
-                    "FROM tours t JOIN tour_statuses ts ON t.status_id = ts.id WHERE ts.name = ?";
+    private static final String FIND_BY_LOCATION_ID_SQL = BASE_SELECT + "WHERE t.location_id = ?";
+    private static final String FIND_BY_STATUS_NAME_SQL = BASE_SELECT + "WHERE ts.name = ?";
 
     private static final String SAVE_SQL =
             "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id) " +
@@ -37,8 +39,7 @@ public class TourDaoJdbcImpl implements TourDao {
 
     private static final String UPDATE_SQL =
             "UPDATE tours SET title = ?, description = ?, price = ?, duration_days = ?, available_seats = ?, " +
-                    "location_id = ?, status_id = ? WHERE id = ? " +
-                    "RETURNING id, title, description, price, duration_days, available_seats, location_id, status_id";
+                    "location_id = ?, status_id = ? WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM tours WHERE id = ?";
 
@@ -57,7 +58,10 @@ public class TourDaoJdbcImpl implements TourDao {
         int durationDays = rs.getInt("duration_days");
         int availableSeats = rs.getInt("available_seats");
         Long locationId = rs.getLong("location_id");
+        String locationCountry = rs.getString("location_country");
+        String locationCity = rs.getString("location_city");
         Long statusId = rs.getLong("status_id");
+        TourStatusName statusName = TourStatusName.valueOf(rs.getString("status_name"));
 
         return new Tour(
                 id,
@@ -66,8 +70,8 @@ public class TourDaoJdbcImpl implements TourDao {
                 price,
                 durationDays,
                 availableSeats,
-                new Location(locationId),
-                new TourStatus(statusId)
+                new Location(locationId, locationCountry, locationCity),
+                new TourStatus(statusId, statusName)
         );
     }
 
@@ -245,11 +249,9 @@ public class TourDaoJdbcImpl implements TourDao {
                 ps.setLong(7, tour.getStatus().getId());
                 ps.setLong(8, tour.getId());
 
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
+                int affectedRows = ps.executeUpdate();
 
+                if (affectedRows == 0) {
                     throw new DaoException("Failed to update tour, no rows were affected: " + tour.getId());
                 }
             }
@@ -260,6 +262,9 @@ public class TourDaoJdbcImpl implements TourDao {
                 connectionPool.releaseConnection(connection);
             }
         }
+
+        return findById(tour.getId())
+                .orElseThrow(() -> new DaoException("Updated tour was not found: " + tour.getId()));
     }
 
     @Override

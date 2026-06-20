@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Create Tour</title>
+    </head>
+    <body>
+        <h1>Create Tour</h1>
+        <!-- Send the submitted values to POST /tours and bind them to the "tour" object. -->
+        <form th:action="@{/tours}" th:object="${tour}" method="post">
+            <div>
+                <label for="title">Title</label>
+                <!-- th:field connects this input to TourCreateRequest.title. -->
+                <input id="title" type="text" th:field="*{title}">
+            </div>
+
+            <div>
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}"></textarea>
+            </div>
+
+            <div>
+                <label for="price">Price</label>
+                <input id="price" type="number" step="0.01" min="0.01" th:field="*{price}">
+            </div>
+
+            <div>
+                <label for="durationDays">Duration (days)</label>
+                <input id="durationDays" type="number" min="1" th:field="*{durationDays}">
+            </div>
+
+            <div>
+                <label for="availableSeats">Available seats</label>
+                <input id="availableSeats" type="number" min="0" th:field="*{availableSeats}">
+            </div>
+
+            <div>
+                <label for="locationId">Location ID</label>
+                <!-- This will become a location dropdown after we add LocationService. -->
+                <input id="locationId" type="number" min="1" th:field="*{locationId}">
+            </div>
+
+            <button type="submit">Create tour</button>
+            <a th:href="@{/tours}">Cancel</a>
+        </form>
+    </body>
+</html>

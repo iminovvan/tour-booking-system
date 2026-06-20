@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${tour.title} + ' | Tour Booking System'">Tour Details</title>
+</head>
+<body>
+<header>
+    <h1 th:text="${tour.title}">Tour title</h1>
+    <a th:href="@{/tours}">Back to tours</a>
+</header>
+
+<main>
+    <p th:text="${tour.description}">Tour description</p>
+
+    <dl>        <dt>Location</dt>
+        <dd th:text="${tour.location.city + ', ' + tour.location.country}">City, Country</dd>
+
+        <dt>Price</dt>
+        <dd th:text="${tour.price}">0.00</dd>
+
+        <dt>Duration</dt>
+        <dd><span th:text="${tour.durationDays}">0</span> days</dd>
+
+        <dt>Available seats</dt>
+        <dd th:text="${tour.availableSeats}">0</dd>
+
+        <dt>Status</dt>
+        <dd th:text="${tour.status.name}">APPROVED</dd>
+    </dl></main>
+</body>
+</html>

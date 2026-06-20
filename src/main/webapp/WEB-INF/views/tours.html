@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <title>Available Tours</title>
+    </head>
+    <body>
+        <h1>Available Tours</h1>
+        <!--Take every object from the tours attribute sent by the controller,
+        call one object tour, and repeat this <article> for it.-->
+        <article th:each="tour : ${tours}">
+            <h2 th:text="${tour.title}">Tour title</h2> <!--calls getTitle()-->
+            <p th:text="${tour.description}">Tour description</p>
+            <p>
+                Price:
+                <span th:text="${tour.price}">0.00</span>
+            </p>
+            <p>
+                Location:
+                <span th:text="${tour.location.city + ', ' + tour.location.country}">
+                City, Country
+                </span>
+            </p>
+
+            <p>
+                Duration:
+                <span th:text="${tour.durationDays}">0</span> days
+            </p>
+
+            <p>
+                Available seats:
+                <span th:text="${tour.availableSeats}">0</span>
+            </p>
+
+            <!--Create a link to the details page for the current tour: "/tours/{id}".-->
+            <a th:href="@{/tours/{id}(id=${tour.id})}">View details</a>
+        </article>
+    </body>
+</html>

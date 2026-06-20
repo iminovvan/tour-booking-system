@@ -1,0 +1,80 @@
+package com.nargiza.tourbooking.controller;
+
+import com.nargiza.tourbooking.dto.TourCreateRequest;
+import com.nargiza.tourbooking.model.Location;
+import com.nargiza.tourbooking.model.Tour;
+import com.nargiza.tourbooking.service.TourService;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+
+@Controller
+public class TourController {
+
+    private final TourService tourService;
+
+    public TourController(TourService tourService) {
+        this.tourService = tourService;
+    }
+
+    @GetMapping("/tours")
+    public String findAll(Model model) {
+        model.addAttribute("tours", tourService.findAll());
+        return "tours";
+    }
+
+    @GetMapping("/tours/{id}")
+    public String findById(@PathVariable("id") Long id, Model model) {
+        Tour tour = tourService.findById(id)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour not found."));
+
+        model.addAttribute("tour", tour);
+        return "tour-details";
+    }
+
+    @GetMapping("/tours/new")
+    public String showCreateForm(Model model) {
+        // Create empty TourCreateRequest object named "tour" and send it to create-tour.html to render a form.
+        model.addAttribute("tour", new TourCreateRequest());
+        return "create-tour";
+    }
+
+    // When manager clicks on Create Tour, web browser sends a new request.
+    @PostMapping("/tours")
+    // ModelAttribute tell Spring to create new TourCreateRequest object and set data submitted in the form.
+    public String create(@ModelAttribute("tour") TourCreateRequest request) {
+        Tour tour = new Tour();
+
+        tour.setTitle(request.getTitle());
+        tour.setDescription(request.getDescription());
+        tour.setPrice(request.getPrice());
+        tour.setDurationDays(request.getDurationDays());
+        tour.setAvailableSeats(request.getAvailableSeats());
+        tour.setLocation(new Location(request.getLocationId()));
+        tourService.create(tour);
+
+        return "redirect:/tours"; // Sends manager back to tours page where a new tour should appear.
+    }
+
+    // No model required, since the method changes the data and redirects to another page. No page is rendered.
+    @PostMapping("/tours/{id}/approve")
+    public String approve(@PathVariable("id") Long id) { // Spring Security should restrict this to admins.
+        tourService.approve(id);
+
+        return "redirect:/tours/" + id;
+    }
+
+    @PostMapping("/tours/{id}/reject")
+    public String reject(@PathVariable("id") Long id) {
+        tourService.reject(id);
+
+        return "redirect:/tours/" + id;
+    }
+
+    // Implement edit tour feature (manager).
+}

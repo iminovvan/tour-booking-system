@@ -42,6 +42,11 @@ public class TourServiceImpl implements TourService {
 
     @Override
     public Tour create(Tour tour) {
+        TourStatus pendingStatus = tourStatusDao.findByName(TourStatusName.PENDING)
+                .orElseThrow(() -> new NotFoundException("Pending tour status not found."));
+
+        tour.setStatus(pendingStatus);
+
         return tourDao.save(tour);
     }
 

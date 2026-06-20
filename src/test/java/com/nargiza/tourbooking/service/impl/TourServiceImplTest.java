@@ -158,15 +158,19 @@ public class TourServiceImplTest {
     @Test
     void createShouldReturnCreatedTour() {
         // Arrange: mock DAO behavior.
+        TourStatus pendingStatus = new TourStatus(3L, TourStatusName.PENDING);
         Mockito.when(tourDao.save(testTour)).thenReturn(testTour);
+        Mockito.when(tourStatusDao.findByName(TourStatusName.PENDING)).thenReturn(Optional.of(pendingStatus));
 
         // Act: create the tour.
         Tour result = tourService.create(testTour);
 
         // Assert: the saved tour is returned.
         Assertions.assertEquals(testTour, result);
+        Assertions.assertEquals(pendingStatus, result.getStatus());
 
         // Verify: the service saves the expected tour.
+        Mockito.verify(tourStatusDao).findByName(TourStatusName.PENDING);
         Mockito.verify(tourDao).save(testTour);
     }
 
