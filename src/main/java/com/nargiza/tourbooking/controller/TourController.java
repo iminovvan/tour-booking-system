@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.controller;
 import com.nargiza.tourbooking.dto.TourCreateRequest;
 import com.nargiza.tourbooking.model.Location;
 import com.nargiza.tourbooking.model.Tour;
+import com.nargiza.tourbooking.service.LocationService;
 import com.nargiza.tourbooking.service.TourService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -17,9 +18,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class TourController {
 
     private final TourService tourService;
+    private final LocationService locationService;
 
-    public TourController(TourService tourService) {
+    public TourController(TourService tourService, LocationService locationService) {
         this.tourService = tourService;
+        this.locationService = locationService;
     }
 
     @GetMapping("/tours")
@@ -41,6 +44,7 @@ public class TourController {
     public String showCreateForm(Model model) {
         // Create empty TourCreateRequest object named "tour" and send it to create-tour.html to render a form.
         model.addAttribute("tour", new TourCreateRequest());
+        model.addAttribute("locations", locationService.findAll());
         return "create-tour";
     }
 

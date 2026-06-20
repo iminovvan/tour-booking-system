@@ -35,9 +35,17 @@
             </div>
 
             <div>
-                <label for="locationId">Location ID</label>
-                <!-- This will become a location dropdown after we add LocationService. -->
-                <input id="locationId" type="number" min="1" th:field="*{locationId}">
+                <label for="locationId">Location</label>
+
+                <select id="locationId" th:field="*{locationId}">
+                    <option value="">Select a location</option>
+
+                    <option th:each="location : ${locations}"
+                            th:value="${location.id}"
+                            th:text="${location.city + ', ' + location.country}">
+                        City, Country
+                    </option>
+                </select>
             </div>
 
             <button type="submit">Create tour</button>

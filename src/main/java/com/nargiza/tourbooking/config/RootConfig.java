@@ -22,18 +22,8 @@ import com.nargiza.tourbooking.db.ConnectionFactory;
 import com.nargiza.tourbooking.db.ConnectionPool;
 import com.nargiza.tourbooking.security.PasswordEncoder;
 import com.nargiza.tourbooking.security.Sha256PasswordEncoder;
-import com.nargiza.tourbooking.service.AuthService;
-import com.nargiza.tourbooking.service.BookingService;
-import com.nargiza.tourbooking.service.FavoriteService;
-import com.nargiza.tourbooking.service.ReviewService;
-import com.nargiza.tourbooking.service.TourService;
-import com.nargiza.tourbooking.service.UserService;
-import com.nargiza.tourbooking.service.impl.AuthServiceImpl;
-import com.nargiza.tourbooking.service.impl.BookingServiceImpl;
-import com.nargiza.tourbooking.service.impl.FavoriteServiceImpl;
-import com.nargiza.tourbooking.service.impl.ReviewServiceImpl;
-import com.nargiza.tourbooking.service.impl.TourServiceImpl;
-import com.nargiza.tourbooking.service.impl.UserServiceImpl;
+import com.nargiza.tourbooking.service.*;
+import com.nargiza.tourbooking.service.impl.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -138,5 +128,10 @@ public class RootConfig {
     @Bean
     public ReviewService reviewService(ReviewDao reviewDao) {
         return new ReviewServiceImpl(reviewDao);
+    }
+
+    @Bean
+    public LocationService locationService(LocationDao locationDao) {
+        return new LocationServiceImpl(locationDao);
     }
 }
