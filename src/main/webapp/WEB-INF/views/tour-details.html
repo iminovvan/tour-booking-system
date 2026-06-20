@@ -28,6 +28,18 @@
 
         <dt>Status</dt>
         <dd th:text="${tour.status.name}">APPROVED</dd>
-    </dl></main>
+    </dl>
+
+    <!-- Show status actions only while the tour is waiting for an admin decision. -->
+    <div th:if="${tour.status.name.name() == 'PENDING'}">
+        <form th:action="@{/tours/{id}/approve(id=${tour.id})}" method="post">
+            <button type="submit">Approve</button>
+        </form>
+
+        <form th:action="@{/tours/{id}/reject(id=${tour.id})}" method="post">
+            <button type="submit">Reject</button>
+        </form>
+    </div>
+</main>
 </body>
 </html>
