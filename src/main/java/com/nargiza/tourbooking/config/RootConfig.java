@@ -116,8 +116,8 @@ public class RootConfig {
     }
 
     @Bean
-    public BookingService bookingService(BookingDao bookingDao, BookingStatusDao bookingStatusDao) {
-        return new BookingServiceImpl(bookingDao, bookingStatusDao);
+    public BookingService bookingService(BookingDao bookingDao, BookingStatusDao bookingStatusDao, TourDao tourDao) {
+        return new BookingServiceImpl(bookingDao, bookingStatusDao, tourDao);
     }
 
     @Bean

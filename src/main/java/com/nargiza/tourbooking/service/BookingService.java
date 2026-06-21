@@ -14,6 +14,8 @@ public interface BookingService {
 
     List<Booking> findByTourId(Long tourId);
 
+    List<Booking> findByManagerId(Long managerId);
+
     Booking create(Booking booking);
 
     void cancel(Long id);

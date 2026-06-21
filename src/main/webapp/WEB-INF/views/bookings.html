@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bookings</title>
+</head>
+<body>
+<header>
+    <h1>My Bookings</h1>
+    <a th:href="@{/tours}">Browse tours</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+
+<main>
+    <p th:if="${#lists.isEmpty(bookings)}">You do not have any bookings yet.</p>
+
+    <article th:each="booking : ${bookings}">
+        <h2>
+            <a th:href="@{/tours/{id}(id=${booking.tour.id})}"
+               th:text="${booking.tour.title}">Tour title</a>
+        </h2>
+        <p>Seats: <span th:text="${booking.bookedSeats}">0</span></p>
+        <p>Total price: <span th:text="${booking.totalPrice}">0.00</span></p>
+        <p>Status: <span th:text="${booking.status.name}">PENDING</span></p>
+        <p>Created: <span th:text="${booking.createdAt}">Date</span></p>
+
+        <form th:if="${booking.status.name.name() == 'PENDING'}"
+              th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit">Cancel booking</button>
+        </form>
+    </article>
+</main>
+</body>
+</html>

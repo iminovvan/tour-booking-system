@@ -2,10 +2,14 @@ package com.nargiza.tourbooking.service.impl;
 
 import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.dao.BookingStatusDao;
+import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Booking;
 import com.nargiza.tourbooking.model.BookingStatus;
+import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;
+import com.nargiza.tourbooking.model.enums.TourStatusName;
 import com.nargiza.tourbooking.service.BookingService;
 
 import java.util.List;
@@ -14,10 +18,12 @@ import java.util.Optional;
 public class BookingServiceImpl implements BookingService {
     private final BookingDao bookingDao;
     private final BookingStatusDao bookingStatusDao;
+    private final TourDao tourDao;
 
-    public BookingServiceImpl(BookingDao bookingDao, BookingStatusDao bookingStatusDao) {
+    public BookingServiceImpl(BookingDao bookingDao, BookingStatusDao bookingStatusDao, TourDao tourDao) {
         this.bookingDao = bookingDao;
         this.bookingStatusDao = bookingStatusDao;
+        this.tourDao = tourDao;
     }
 
     @Override
@@ -41,10 +47,34 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public List<Booking> findByManagerId(Long managerId) {
+        return bookingDao.findByManagerId(managerId);
+    }
+
+    @Override
     public Booking create(Booking booking) {
+        Tour tour = tourDao.findById(booking.getTour().getId())
+                .orElseThrow(() -> new NotFoundException("Tour not found."));
+
+        if (tour.getStatus().getName() != TourStatusName.APPROVED) {
+            throw new ValidationException("Only approved tours can be booked.");
+        }
+
+        if (booking.getBookedSeats() < 1) {
+            throw new ValidationException("Booked seats must be at least 1.");
+        }
+
+        if (booking.getBookedSeats() > tour.getAvailableSeats()) {
+            throw new ValidationException("Not enough available seats.");
+        }
+
         BookingStatus pendingStatus = bookingStatusDao.findByName(BookingStatusName.PENDING)
                 .orElseThrow(() -> new NotFoundException("Booking status with name: " + BookingStatusName.PENDING + " not found."));
-        booking.setStatus(pendingStatus); //every new booking is saved with PENDING status
+
+        // Use the database tour and calculate the price on the server.
+        booking.setTour(tour);
+        booking.setTotalPrice(tour.getPrice().multiply(java.math.BigDecimal.valueOf(booking.getBookedSeats())));
+        booking.setStatus(pendingStatus);
 
         return bookingDao.save(booking);
     }
@@ -56,16 +86,38 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void confirm(Long id) {
-        updateStatus(id, BookingStatusName.CONFIRMED);
+        Booking booking = findPendingBooking(id);
+        BookingStatus confirmedStatus = bookingStatusDao.findByName(BookingStatusName.CONFIRMED)
+                .orElseThrow(() -> new NotFoundException("Booking status with name: " + BookingStatusName.CONFIRMED + " not found."));
+
+        boolean confirmed = bookingDao.confirmWithSeatReservation(
+                booking.getId(),
+                booking.getStatus().getId(),
+                confirmedStatus.getId()
+        );
+
+        if (!confirmed) {
+            throw new ValidationException("Not enough available seats to confirm this booking.");
+        }
     }
 
     private void updateStatus(Long id, BookingStatusName bookingStatusName) {
-        Booking booking = bookingDao.findById(id)
-                .orElseThrow(() -> new NotFoundException("Booking with id: " + id + " not found."));
+        Booking booking = findPendingBooking(id);
 
         BookingStatus bookingStatus = bookingStatusDao.findByName(bookingStatusName)
                 .orElseThrow(() -> new NotFoundException("Booking status with name: " + bookingStatusName + " not found."));
 
         bookingDao.updateStatus(booking.getId(), bookingStatus.getId());
+    }
+
+    private Booking findPendingBooking(Long id) {
+        Booking booking = bookingDao.findById(id)
+                .orElseThrow(() -> new NotFoundException("Booking with id: " + id + " not found."));
+
+        if (booking.getStatus().getName() != BookingStatusName.PENDING) {
+            throw new ValidationException("Only pending bookings can be cancelled or confirmed.");
+        }
+
+        return booking;
     }
 }

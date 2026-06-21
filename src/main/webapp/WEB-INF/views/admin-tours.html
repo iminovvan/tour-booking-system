@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>All Tours</title>
@@ -9,6 +10,10 @@
     <h1>All Tours</h1>
     <a th:href="@{/admin/tours/pending}">Pending tours</a>
     <a th:href="@{/tours}">Public tours</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit">Log out</button>
+    </form>
 </header>
 
 <main>

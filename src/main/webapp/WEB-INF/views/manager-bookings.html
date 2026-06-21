@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Tour Bookings</title>
+</head>
+<body>
+<header>
+    <h1>Bookings for My Tours</h1>
+    <a th:href="@{/manager/tours}">My tours</a>
+    <a th:href="@{/tours}">Public tours</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+
+<main>
+    <p th:if="${#lists.isEmpty(bookings)}">There are no bookings for your tours yet.</p>
+
+    <article th:each="booking : ${bookings}">
+        <h2 th:text="${booking.tour.title}">Tour title</h2>
+        <p>Customer: <span th:text="${booking.user.firstName}">Customer</span>
+            (<span th:text="${booking.user.email}">email@example.com</span>)</p>
+        <p>Seats: <span th:text="${booking.bookedSeats}">0</span></p>
+        <p>Total price: <span th:text="${booking.totalPrice}">0.00</span></p>
+        <p>Status: <span th:text="${booking.status.name}">PENDING</span></p>
+
+        <form th:if="${booking.status.name.name() == 'PENDING'}"
+              th:action="@{/bookings/{id}/confirm(id=${booking.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit">Confirm booking</button>
+        </form>
+    </article>
+</main>
+</body>
+</html>

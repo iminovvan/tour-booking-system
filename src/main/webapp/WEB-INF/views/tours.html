@@ -11,8 +11,15 @@
             <a th:href="@{/}">Home</a>
             <a sec:authorize="hasAuthority('ROLE_MANAGER')" th:href="@{/tours/new}">Create tour</a>
             <a sec:authorize="hasAuthority('ROLE_MANAGER')" th:href="@{/manager/tours}">My tours</a>
+            <a sec:authorize="hasAuthority('ROLE_MANAGER')" th:href="@{/manager/bookings}">Tour bookings</a>
             <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/tours/pending}">Pending tours</a>
             <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/tours}">All tours</a>
+            <a sec:authorize="hasAuthority('ROLE_USER')" th:href="@{/bookings}">My bookings</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Log out</button>
+            </form>
         </nav>
 
         <p th:if="${#lists.isEmpty(tours)}">There are no approved tours available yet.</p>

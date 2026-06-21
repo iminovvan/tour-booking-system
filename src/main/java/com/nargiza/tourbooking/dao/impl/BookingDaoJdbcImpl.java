@@ -4,6 +4,7 @@ import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.db.ConnectionPool;
 import com.nargiza.tourbooking.model.*;
+import com.nargiza.tourbooking.model.enums.BookingStatusName;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -19,9 +20,16 @@ public class BookingDaoJdbcImpl implements BookingDao {
     private final ConnectionPool connectionPool;
 
     private static final String BASE_SELECT =
-            "SELECT id, user_id, tour_id, status_id, booked_seats, total_price, created_at FROM bookings ";
+            "SELECT b.id, b.booked_seats, b.total_price, b.created_at, " +
+                    "u.id AS user_id, u.first_name AS user_first_name, u.email AS user_email, " +
+                    "t.id AS tour_id, t.title AS tour_title, t.manager_id, " +
+                    "bs.id AS status_id, bs.name AS status_name " +
+                    "FROM bookings b " +
+                    "JOIN users u ON b.user_id = u.id " +
+                    "JOIN tours t ON b.tour_id = t.id " +
+                    "JOIN booking_statuses bs ON b.status_id = bs.id ";
 
-    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
+    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE b.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
 
     private static final String SAVE_SQL =
@@ -30,13 +38,27 @@ public class BookingDaoJdbcImpl implements BookingDao {
 
     private static final String UPDATE_SQL =
             "UPDATE bookings SET user_id = ?, tour_id = ?, status_id = ?, booked_seats = ?, total_price = ? " +
-                    "WHERE id = ? RETURNING id, user_id, tour_id, status_id, booked_seats, total_price, created_at";
+                    "WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM bookings WHERE id = ?";
-    private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE user_id = ?";
-    private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE tour_id = ?";
+    private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE b.user_id = ?";
+    private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE b.tour_id = ?";
+    private static final String FIND_BY_MANAGER_ID_SQL = BASE_SELECT + "WHERE t.manager_id = ?";
     private static final String UPDATE_STATUS_SQL =
             "UPDATE bookings SET status_id = ? WHERE id = ?";
+
+    private static final String CONFIRM_WITH_SEAT_RESERVATION_SQL =
+            "WITH pending_booking AS (" +
+                    "SELECT tour_id, booked_seats FROM bookings WHERE id = ? AND status_id = ?" +
+                    "), reserved_tour AS (" +
+                    "UPDATE tours SET available_seats = tours.available_seats - pending_booking.booked_seats " +
+                    "FROM pending_booking " +
+                    "WHERE tours.id = pending_booking.tour_id " +
+                    "AND tours.available_seats >= pending_booking.booked_seats " +
+                    "RETURNING tours.id" +
+                    ") " +
+                    "UPDATE bookings SET status_id = ? " +
+                    "WHERE id = ? AND EXISTS (SELECT 1 FROM reserved_tour)";
 
     public BookingDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
@@ -45,13 +67,34 @@ public class BookingDaoJdbcImpl implements BookingDao {
     private Booking mapRow(ResultSet resultSet) throws SQLException {
         Long id = resultSet.getLong("id");
         Long userId = resultSet.getLong("user_id");
+        String userFirstName = resultSet.getString("user_first_name");
+        String userEmail = resultSet.getString("user_email");
         Long tourId = resultSet.getLong("tour_id");
+        String tourTitle = resultSet.getString("tour_title");
+        Long managerId = resultSet.getLong("manager_id");
         Long statusId = resultSet.getLong("status_id");
+        BookingStatusName statusName = BookingStatusName.valueOf(resultSet.getString("status_name"));
         int bookedSeats = resultSet.getInt("booked_seats");
         BigDecimal totalPrice = resultSet.getBigDecimal("total_price");
         LocalDateTime createdAt = resultSet.getObject("created_at", LocalDateTime.class);
 
-        return new Booking(id, new User(userId), new Tour(tourId), new BookingStatus(statusId), bookedSeats, totalPrice, createdAt);
+        Tour tour = new Tour(tourId);
+        tour.setTitle(tourTitle);
+        tour.setManager(new User(managerId));
+
+        User user = new User(userId);
+        user.setFirstName(userFirstName);
+        user.setEmail(userEmail);
+
+        return new Booking(
+                id,
+                user,
+                tour,
+                new BookingStatus(statusId, statusName),
+                bookedSeats,
+                totalPrice,
+                createdAt
+        );
     }
 
     @Override
@@ -105,6 +148,35 @@ public class BookingDaoJdbcImpl implements BookingDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to find booking by tour id: " + tourId, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public List<Booking> findByManagerId(Long managerId) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_BY_MANAGER_ID_SQL)) {
+                ps.setLong(1, managerId);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Booking> bookings = new ArrayList<>();
+
+                    while (rs.next()) {
+                        bookings.add(mapRow(rs));
+                    }
+
+                    return bookings;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find bookings by manager id: " + managerId, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
@@ -223,11 +295,9 @@ public class BookingDaoJdbcImpl implements BookingDao {
                 ps.setBigDecimal(5, booking.getTotalPrice());
                 ps.setLong(6, booking.getId());
 
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
+                int affectedRows = ps.executeUpdate();
 
+                if (affectedRows == 0) {
                     throw new DaoException("Failed to update booking, no rows were affected: " + booking.getId());
                 }
             }
@@ -238,6 +308,9 @@ public class BookingDaoJdbcImpl implements BookingDao {
                 connectionPool.releaseConnection(connection);
             }
         }
+
+        return findById(booking.getId())
+                .orElseThrow(() -> new DaoException("Updated booking was not found: " + booking.getId()));
     }
 
     @Override
@@ -259,6 +332,30 @@ public class BookingDaoJdbcImpl implements BookingDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to update booking status by booking id: " + bookingId, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public boolean confirmWithSeatReservation(Long bookingId, Long pendingStatusId, Long confirmedStatusId) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(CONFIRM_WITH_SEAT_RESERVATION_SQL)) {
+                ps.setLong(1, bookingId);
+                ps.setLong(2, pendingStatusId);
+                ps.setLong(3, confirmedStatusId);
+                ps.setLong(4, bookingId);
+
+                return ps.executeUpdate() == 1;
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to confirm booking and reserve seats: " + bookingId, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

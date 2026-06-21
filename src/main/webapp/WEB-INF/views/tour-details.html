@@ -10,6 +10,10 @@
 <header>
     <h1 th:text="${tour.title}">Tour title</h1>
     <a th:href="@{/tours}">Back to tours</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit">Log out</button>
+    </form>
 </header>
 
 <main>
@@ -32,6 +36,19 @@
         <dd sec:authorize="hasAnyAuthority('ROLE_MANAGER', 'ROLE_ADMIN')"
             th:text="${tour.status.name}">APPROVED</dd>
     </dl>
+
+    <!-- Regular users can request a booking only for an approved tour. -->
+    <form sec:authorize="hasAuthority('ROLE_USER')"
+          th:if="${tour.status.name.name() == 'APPROVED'}"
+          th:action="@{/bookings}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="tourId" th:value="${tour.id}">
+
+        <label for="bookedSeats">Number of seats</label>
+        <input id="bookedSeats" name="bookedSeats" type="number" min="1" th:max="${tour.availableSeats}" required>
+
+        <button type="submit">Book tour</button>
+    </form>
 
     <!-- Show status actions only while the tour is waiting for an admin decision. -->
     <div sec:authorize="hasAuthority('ROLE_ADMIN')"

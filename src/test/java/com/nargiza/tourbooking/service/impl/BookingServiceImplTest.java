@@ -2,12 +2,16 @@ package com.nargiza.tourbooking.service.impl;
 
 import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.dao.BookingStatusDao;
+import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Booking;
 import com.nargiza.tourbooking.model.BookingStatus;
 import com.nargiza.tourbooking.model.Tour;
+import com.nargiza.tourbooking.model.TourStatus;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;
+import com.nargiza.tourbooking.model.enums.TourStatusName;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +35,7 @@ public class BookingServiceImplTest {
 
     private BookingDao bookingDao;
     private BookingStatusDao bookingStatusDao;
+    private TourDao tourDao;
     private BookingServiceImpl bookingService;
 
     private Booking testBooking;
@@ -41,7 +46,8 @@ public class BookingServiceImplTest {
     void setUp() {
         this.bookingDao = Mockito.mock(BookingDao.class);
         this.bookingStatusDao = Mockito.mock(BookingStatusDao.class);
-        this.bookingService = new BookingServiceImpl(bookingDao, bookingStatusDao);
+        this.tourDao = Mockito.mock(TourDao.class);
+        this.bookingService = new BookingServiceImpl(bookingDao, bookingStatusDao, tourDao);
 
         testUser = new User();
         testUser.setId(USER_ID);
@@ -50,12 +56,14 @@ public class BookingServiceImplTest {
         testTour.setId(TOUR_ID);
         testTour.setPrice(TOUR_PRICE);
         testTour.setAvailableSeats(AVAILABLE_SEATS);
+        testTour.setStatus(new TourStatus(1L, TourStatusName.APPROVED));
 
         testBooking = new Booking();
         testBooking.setId(BOOKING_ID);
         testBooking.setUser(testUser);
         testBooking.setTour(testTour);
         testBooking.setBookedSeats(BOOKED_SEATS);
+        testBooking.setStatus(new BookingStatus(PENDING_STATUS_ID, BookingStatusName.PENDING));
     }
 
     @Test
@@ -173,6 +181,7 @@ public class BookingServiceImplTest {
     void createShouldReturnNewlyCreatedBooking() {
         // Arrange: mock a PENDING status and DAO behavior.
         BookingStatus pendingStatus = new BookingStatus(PENDING_STATUS_ID, BookingStatusName.PENDING);
+        Mockito.when(tourDao.findById(TOUR_ID)).thenReturn(Optional.of(testTour));
         Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING))
                 .thenReturn(Optional.of(pendingStatus));
         Mockito.when(bookingDao.save(Mockito.any(Booking.class))).thenReturn(testBooking);
@@ -195,11 +204,13 @@ public class BookingServiceImplTest {
         Assertions.assertEquals(BOOKING_ID, savedBooking.getId());
         Assertions.assertEquals(AVAILABLE_SEATS, savedBooking.getTour().getAvailableSeats());
         Assertions.assertEquals(BOOKED_SEATS, savedBooking.getBookedSeats());
+        Assertions.assertEquals(TOUR_PRICE.multiply(BigDecimal.valueOf(BOOKED_SEATS)), savedBooking.getTotalPrice());
     }
 
     @Test
     void createShouldThrowExceptionWhenBookingStatusNotFound() {
         // Arrange: mock a missing PENDING booking status.
+        Mockito.when(tourDao.findById(TOUR_ID)).thenReturn(Optional.of(testTour));
         Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING))
                 .thenReturn(Optional.empty());
 
@@ -239,12 +250,27 @@ public class BookingServiceImplTest {
         Mockito.when(bookingDao.findById(BOOKING_ID)).thenReturn(Optional.of(testBooking));
         Mockito.when(bookingStatusDao.findByName(BookingStatusName.CONFIRMED))
                 .thenReturn(Optional.of(confirmedStatus));
+        Mockito.when(bookingDao.confirmWithSeatReservation(BOOKING_ID, PENDING_STATUS_ID, CONFIRMED_STATUS_ID))
+                .thenReturn(true);
 
         // Act: confirm the booking.
         bookingService.confirm(BOOKING_ID);
 
-        // Verify: the service updates the booking to the CONFIRMED status.
-        Mockito.verify(bookingDao).updateStatus(BOOKING_ID, CONFIRMED_STATUS_ID);
+        // Verify: the service confirms the booking and reserves its seats atomically.
+        Mockito.verify(bookingDao).confirmWithSeatReservation(BOOKING_ID, PENDING_STATUS_ID, CONFIRMED_STATUS_ID);
+    }
+
+    @Test
+    void cancelShouldThrowExceptionWhenBookingIsNotPending() {
+        // Arrange: an already confirmed booking cannot be cancelled again.
+        testBooking.setStatus(new BookingStatus(CONFIRMED_STATUS_ID, BookingStatusName.CONFIRMED));
+        Mockito.when(bookingDao.findById(BOOKING_ID)).thenReturn(Optional.of(testBooking));
+
+        // Act and assert.
+        Assertions.assertThrows(ValidationException.class, () -> bookingService.cancel(BOOKING_ID));
+
+        // Verify: no database status update is made.
+        Mockito.verify(bookingDao, Mockito.never()).updateStatus(Mockito.anyLong(), Mockito.anyLong());
     }
 
     @Test
