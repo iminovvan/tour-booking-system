@@ -82,6 +82,9 @@ public class SecurityConfig {
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher(HttpMethod.GET, "/admin/**"))
                         .hasRole("ADMIN")
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher(HttpMethod.POST, "/admin/**"))
+                        .hasRole("ADMIN")
 
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher(HttpMethod.GET, "/")).permitAll()

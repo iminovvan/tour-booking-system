@@ -1,6 +1,7 @@
 package com.nargiza.tourbooking.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Objects;
 
 public class Tour {
@@ -10,6 +11,7 @@ public class Tour {
     private BigDecimal price;
     private int durationDays;
     private int availableSeats;
+    private LocalDate startDate;
     private Location location;
     private TourStatus status;
     private User manager;
@@ -79,6 +81,14 @@ public class Tour {
 
     public void setAvailableSeats(int availableSeats) {
         this.availableSeats = availableSeats;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
     }
 
     public Location getLocation() {

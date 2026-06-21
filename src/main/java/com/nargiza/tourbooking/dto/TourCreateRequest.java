@@ -1,6 +1,7 @@
 package com.nargiza.tourbooking.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class TourCreateRequest {
     private String title;
@@ -8,6 +9,7 @@ public class TourCreateRequest {
     private BigDecimal price;
     private int durationDays;
     private int availableSeats;
+    private LocalDate startDate;
     private Long locationId;
 
     public String getTitle() {
@@ -48,6 +50,14 @@ public class TourCreateRequest {
 
     public void setAvailableSeats(int availableSeats) {
         this.availableSeats = availableSeats;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
     }
 
     public Long getLocationId() {

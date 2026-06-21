@@ -1,0 +1,79 @@
+:root {
+    --bs-primary: #0d6efd;
+    --page-bg: #f8f9fa;
+    --line: #dee2e6;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: #212529;
+}
+
+.site-navbar {
+    background: #0d6efd;
+}
+
+.site-navbar .navbar-brand,
+.site-navbar .nav-link {
+    color: rgba(255, 255, 255, .92);
+}
+
+.site-navbar .nav-link:hover,
+.site-navbar .nav-link.active {
+    color: #fff;
+}
+
+.page-shell {
+    max-width: 1100px;
+}
+
+.page-title {
+    font-weight: 700;
+}
+
+.simple-card {
+    border: 1px solid var(--line);
+    box-shadow: 0 .125rem .35rem rgba(0, 0, 0, .06);
+}
+
+.feature-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e7f1ff;
+    color: #0d6efd;
+    font-size: 1.5rem;
+}
+
+.tour-meta {
+    color: #6c757d;
+}
+
+.tour-meta i {
+    width: 1.25rem;
+}
+
+.details-list dt {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.details-list dd {
+    font-weight: 600;
+}
+
+.form-card {
+    max-width: 720px;
+}
+
+.table-card {
+    overflow-x: auto;
+}
+
+footer {
+    margin-top: auto;
+}

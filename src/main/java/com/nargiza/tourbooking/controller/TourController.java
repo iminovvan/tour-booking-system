@@ -70,6 +70,7 @@ public class TourController {
         tour.setPrice(request.getPrice());
         tour.setDurationDays(request.getDurationDays());
         tour.setAvailableSeats(request.getAvailableSeats());
+        tour.setStartDate(request.getStartDate());
         tour.setLocation(new Location(request.getLocationId()));
         tour.setManager(currentUser(authentication));
         tourService.create(tour);

@@ -10,6 +10,7 @@ import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,7 +23,7 @@ public class TourDaoJdbcImpl implements TourDao {
     private final ConnectionPool connectionPool;
 
     private static final String BASE_SELECT =
-            "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, " +
+            "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, t.start_date, " +
                     "l.id AS location_id, l.country AS location_country, l.city AS location_city, " +
                     "ts.id AS status_id, ts.name AS status_name, t.manager_id " +
                     "FROM tours t " +
@@ -36,11 +37,11 @@ public class TourDaoJdbcImpl implements TourDao {
     private static final String FIND_BY_STATUS_NAME_SQL = BASE_SELECT + "WHERE ts.name = ?";
 
     private static final String SAVE_SQL =
-            "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id, manager_id) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
+            "INSERT INTO tours (title, description, price, duration_days, available_seats, start_date, location_id, status_id, manager_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
     private static final String UPDATE_SQL =
-            "UPDATE tours SET title = ?, description = ?, price = ?, duration_days = ?, available_seats = ?, " +
+            "UPDATE tours SET title = ?, description = ?, price = ?, duration_days = ?, available_seats = ?, start_date = ?, " +
                     "location_id = ?, status_id = ? WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM tours WHERE id = ?";
@@ -59,6 +60,7 @@ public class TourDaoJdbcImpl implements TourDao {
         BigDecimal price = rs.getBigDecimal("price");
         int durationDays = rs.getInt("duration_days");
         int availableSeats = rs.getInt("available_seats");
+        LocalDate startDate = rs.getObject("start_date", LocalDate.class);
         Long locationId = rs.getLong("location_id");
         String locationCountry = rs.getString("location_country");
         String locationCity = rs.getString("location_city");
@@ -76,6 +78,7 @@ public class TourDaoJdbcImpl implements TourDao {
                 new Location(locationId, locationCountry, locationCity),
                 new TourStatus(statusId, statusName)
         );
+        tour.setStartDate(startDate);
         tour.setManager(new User(managerId));
         return tour;
     }
@@ -213,13 +216,14 @@ public class TourDaoJdbcImpl implements TourDao {
                 ps.setBigDecimal(3, tour.getPrice());
                 ps.setInt(4, tour.getDurationDays());
                 ps.setInt(5, tour.getAvailableSeats());
-                ps.setLong(6, tour.getLocation().getId());
-                ps.setLong(7, tour.getStatus().getId());
-                ps.setLong(8, tour.getManager().getId());
+                ps.setObject(6, tour.getStartDate());
+                ps.setLong(7, tour.getLocation().getId());
+                ps.setLong(8, tour.getStatus().getId());
+                ps.setLong(9, tour.getManager().getId());
 
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        return new Tour(
+                        Tour savedTour = new Tour(
                                 rs.getLong("id"),
                                 tour.getTitle(),
                                 tour.getDescription(),
@@ -229,6 +233,9 @@ public class TourDaoJdbcImpl implements TourDao {
                                 tour.getLocation(),
                                 tour.getStatus()
                         );
+                        savedTour.setStartDate(tour.getStartDate());
+                        savedTour.setManager(tour.getManager());
+                        return savedTour;
                     }
 
                     throw new DaoException("Failed to save tour, no id was generated");
@@ -256,9 +263,10 @@ public class TourDaoJdbcImpl implements TourDao {
                 ps.setBigDecimal(3, tour.getPrice());
                 ps.setInt(4, tour.getDurationDays());
                 ps.setInt(5, tour.getAvailableSeats());
-                ps.setLong(6, tour.getLocation().getId());
-                ps.setLong(7, tour.getStatus().getId());
-                ps.setLong(8, tour.getId());
+                ps.setObject(6, tour.getStartDate());
+                ps.setLong(7, tour.getLocation().getId());
+                ps.setLong(8, tour.getStatus().getId());
+                ps.setLong(9, tour.getId());
 
                 int affectedRows = ps.executeUpdate();
 

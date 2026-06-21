@@ -2,18 +2,14 @@ package com.nargiza.tourbooking.config;
 
 import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.dao.BookingStatusDao;
-import com.nargiza.tourbooking.dao.FavoriteDao;
 import com.nargiza.tourbooking.dao.LocationDao;
-import com.nargiza.tourbooking.dao.ReviewDao;
 import com.nargiza.tourbooking.dao.RoleDao;
 import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.dao.TourStatusDao;
 import com.nargiza.tourbooking.dao.UserDao;
 import com.nargiza.tourbooking.dao.impl.BookingDaoJdbcImpl;
 import com.nargiza.tourbooking.dao.impl.BookingStatusDaoJdbcImpl;
-import com.nargiza.tourbooking.dao.impl.FavoriteDaoJdbcImpl;
 import com.nargiza.tourbooking.dao.impl.LocationDaoJdbcImpl;
-import com.nargiza.tourbooking.dao.impl.ReviewDaoJdbcImpl;
 import com.nargiza.tourbooking.dao.impl.RoleDaoJdbcImpl;
 import com.nargiza.tourbooking.dao.impl.TourDaoJdbcImpl;
 import com.nargiza.tourbooking.dao.impl.TourStatusDaoJdbcImpl;
@@ -85,16 +81,6 @@ public class RootConfig {
     }
 
     @Bean
-    public FavoriteDao favoriteDao(ConnectionPool connectionPool) {
-        return new FavoriteDaoJdbcImpl(connectionPool);
-    }
-
-    @Bean
-    public ReviewDao reviewDao(ConnectionPool connectionPool) {
-        return new ReviewDaoJdbcImpl(connectionPool);
-    }
-
-    @Bean
     public PasswordEncoder passwordEncoder() {
         // Provide one password encoder for the authentication service.
         return new Sha256PasswordEncoder();
@@ -118,16 +104,6 @@ public class RootConfig {
     @Bean
     public BookingService bookingService(BookingDao bookingDao, BookingStatusDao bookingStatusDao, TourDao tourDao) {
         return new BookingServiceImpl(bookingDao, bookingStatusDao, tourDao);
-    }
-
-    @Bean
-    public FavoriteService favoriteService(FavoriteDao favoriteDao, UserDao userDao, TourDao tourDao) {
-        return new FavoriteServiceImpl(favoriteDao, userDao, tourDao);
-    }
-
-    @Bean
-    public ReviewService reviewService(ReviewDao reviewDao) {
-        return new ReviewServiceImpl(reviewDao);
     }
 
     @Bean
