@@ -8,6 +8,9 @@
         <h1>Create Tour</h1>
         <!-- Send the submitted values to POST /tours and bind them to the "tour" object. -->
         <form th:action="@{/tours}" th:object="${tour}" method="post">
+            <!-- Send Spring Security's CSRF token with this state-changing request. -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
             <div>
                 <label for="title">Title</label>
                 <!-- th:field connects this input to TourCreateRequest.title. -->

@@ -1,11 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <head>
         <meta charset="UTF-8">
         <title>Available Tours</title>
     </head>
     <body>
         <h1>Available Tours</h1>
+        <nav>
+            <a th:href="@{/}">Home</a>
+            <a sec:authorize="hasAuthority('ROLE_MANAGER')" th:href="@{/tours/new}">Create tour</a>
+            <a sec:authorize="hasAuthority('ROLE_MANAGER')" th:href="@{/manager/tours}">My tours</a>
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/tours/pending}">Pending tours</a>
+            <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/tours}">All tours</a>
+        </nav>
+
+        <p th:if="${#lists.isEmpty(tours)}">There are no approved tours available yet.</p>
+
         <!--Take every object from the tours attribute sent by the controller,
         call one object tour, and repeat this <article> for it.-->
         <article th:each="tour : ${tours}">

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,17 +27,24 @@
         <dt>Available seats</dt>
         <dd th:text="${tour.availableSeats}">0</dd>
 
-        <dt>Status</dt>
-        <dd th:text="${tour.status.name}">APPROVED</dd>
+        <!-- Status is an internal workflow value, useful only to managers and admins. -->
+        <dt sec:authorize="hasAnyAuthority('ROLE_MANAGER', 'ROLE_ADMIN')">Status</dt>
+        <dd sec:authorize="hasAnyAuthority('ROLE_MANAGER', 'ROLE_ADMIN')"
+            th:text="${tour.status.name}">APPROVED</dd>
     </dl>
 
     <!-- Show status actions only while the tour is waiting for an admin decision. -->
-    <div th:if="${tour.status.name.name() == 'PENDING'}">
+    <div sec:authorize="hasAuthority('ROLE_ADMIN')"
+         th:if="${tour.status.name.name() == 'PENDING'}">
         <form th:action="@{/tours/{id}/approve(id=${tour.id})}" method="post">
+            <!-- Send Spring Security's CSRF token with this state-changing request. -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit">Approve</button>
         </form>
 
         <form th:action="@{/tours/{id}/reject(id=${tour.id})}" method="post">
+            <!-- Send Spring Security's CSRF token with this state-changing request. -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit">Reject</button>
         </form>
     </div>

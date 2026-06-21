@@ -12,6 +12,7 @@ public class Tour {
     private int availableSeats;
     private Location location;
     private TourStatus status;
+    private User manager;
 
     public Tour() {
 
@@ -94,6 +95,14 @@ public class Tour {
 
     public void setStatus(TourStatus status) {
         this.status = status;
+    }
+
+    public User getManager() {
+        return manager;
+    }
+
+    public void setManager(User manager) {
+        this.manager = manager;
     }
 
     @Override

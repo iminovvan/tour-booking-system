@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Tours</title>
+</head>
+<body>
+<header>
+    <h1>My Tours</h1>
+    <a th:href="@{/tours}">Public tours</a>
+    <a th:href="@{/tours/new}">Create tour</a>
+</header>
+
+<main>
+    <p th:if="${#lists.isEmpty(tours)}">You have not created any tours yet.</p>
+
+    <article th:each="tour : ${tours}">
+        <h2><a th:href="@{/tours/{id}(id=${tour.id})}" th:text="${tour.title}">Tour title</a></h2>
+        <p th:text="${tour.location.city + ', ' + tour.location.country}">City, Country</p>
+        <p>Status: <span th:text="${tour.status.name}">PENDING</span></p>
+    </article>
+</main>
+</body>
+</html>

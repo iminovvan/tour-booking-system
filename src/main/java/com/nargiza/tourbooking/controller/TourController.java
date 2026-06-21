@@ -3,9 +3,13 @@ package com.nargiza.tourbooking.controller;
 import com.nargiza.tourbooking.dto.TourCreateRequest;
 import com.nargiza.tourbooking.model.Location;
 import com.nargiza.tourbooking.model.Tour;
+import com.nargiza.tourbooking.model.User;
+import com.nargiza.tourbooking.model.enums.TourStatusName;
 import com.nargiza.tourbooking.service.LocationService;
 import com.nargiza.tourbooking.service.TourService;
+import com.nargiza.tourbooking.service.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,22 +23,29 @@ public class TourController {
 
     private final TourService tourService;
     private final LocationService locationService;
+    private final UserService userService;
 
-    public TourController(TourService tourService, LocationService locationService) {
+    public TourController(TourService tourService, LocationService locationService, UserService userService) {
         this.tourService = tourService;
         this.locationService = locationService;
+        this.userService = userService;
     }
 
     @GetMapping("/tours")
     public String findAll(Model model) {
-        model.addAttribute("tours", tourService.findAll());
+        // The public catalogue contains only tours approved by an admin.
+        model.addAttribute("tours", tourService.findByStatus(TourStatusName.APPROVED));
         return "tours";
     }
 
     @GetMapping("/tours/{id}")
-    public String findById(@PathVariable("id") Long id, Model model) {
+    public String findById(@PathVariable("id") Long id, Authentication authentication, Model model) {
         Tour tour = tourService.findById(id)
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour not found."));
+
+        if (!canViewTour(tour, authentication)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot view this tour.");
+        }
 
         model.addAttribute("tour", tour);
         return "tour-details";
@@ -51,7 +62,7 @@ public class TourController {
     // When manager clicks on Create Tour, web browser sends a new request.
     @PostMapping("/tours")
     // ModelAttribute tell Spring to create new TourCreateRequest object and set data submitted in the form.
-    public String create(@ModelAttribute("tour") TourCreateRequest request) {
+    public String create(@ModelAttribute("tour") TourCreateRequest request, Authentication authentication) {
         Tour tour = new Tour();
 
         tour.setTitle(request.getTitle());
@@ -60,6 +71,7 @@ public class TourController {
         tour.setDurationDays(request.getDurationDays());
         tour.setAvailableSeats(request.getAvailableSeats());
         tour.setLocation(new Location(request.getLocationId()));
+        tour.setManager(currentUser(authentication));
         tourService.create(tour);
 
         return "redirect:/tours"; // Sends manager back to tours page where a new tour should appear.
@@ -80,5 +92,38 @@ public class TourController {
         return "redirect:/tours/" + id;
     }
 
-    // Implement edit tour feature (manager).
+    @GetMapping("/manager/tours")
+    public String findManagerTours(Authentication authentication, Model model) {
+        User manager = currentUser(authentication);
+        model.addAttribute("tours", tourService.findByManager(manager.getId()));
+        return "manager-tours";
+    }
+
+    @GetMapping("/admin/tours")
+    public String findAllForAdmin(Model model) {
+        model.addAttribute("tours", tourService.findAll());
+        return "admin-tours";
+    }
+
+    @GetMapping("/admin/tours/pending")
+    public String findPendingForAdmin(Model model) {
+        model.addAttribute("tours", tourService.findByStatus(TourStatusName.PENDING));
+        return "admin-pending-tours";
+    }
+
+    private User currentUser(Authentication authentication) {
+        return userService.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found."));
+    }
+
+    private boolean canViewTour(Tour tour, Authentication authentication) {
+        if (tour.getStatus().getName() == TourStatusName.APPROVED) {
+            return true;
+        }
+
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        return isAdmin || tour.getManager().getId().equals(currentUser(authentication).getId());
+    }
 }

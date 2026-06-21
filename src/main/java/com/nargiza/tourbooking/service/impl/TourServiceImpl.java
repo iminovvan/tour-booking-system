@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.service.impl;
 import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.dao.TourStatusDao;
 import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
@@ -33,6 +34,11 @@ public class TourServiceImpl implements TourService {
     @Override
     public List<Tour> findByLocation(Long locationId) {
         return tourDao.findByLocationId(locationId);
+    }
+
+    @Override
+    public List<Tour> findByManager(Long managerId) {
+        return tourDao.findByManagerId(managerId);
     }
 
     @Override
@@ -68,6 +74,10 @@ public class TourServiceImpl implements TourService {
     private void updateStatus(Long id, TourStatusName statusName) {
         Tour tour = tourDao.findById(id)
                 .orElseThrow(() -> new NotFoundException("Tour with id: " + id + " not found."));
+
+        if (tour.getStatus().getName() != TourStatusName.PENDING) {
+            throw new ValidationException("Only pending tours can be approved or rejected.");
+        }
 
         TourStatus tourStatus = tourStatusDao.findByName(statusName)
                 .orElseThrow(() -> new NotFoundException("Tour status not found: " + statusName));

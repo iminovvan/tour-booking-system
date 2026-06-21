@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.service.impl;
 import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.dao.TourStatusDao;
 import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
@@ -44,6 +45,7 @@ public class TourServiceImplTest {
         this.testTour.setPrice(PRICE);
         this.testTour.setDurationDays(DURATION_DAYS);
         this.testTour.setAvailableSeats(AVAILABLE_SEATS);
+        this.testTour.setStatus(new TourStatus(1L, TourStatusName.PENDING));
     }
 
     @Test
@@ -217,6 +219,19 @@ public class TourServiceImplTest {
 
         // Verify: the service updates the tour to the REJECTED status.
         Mockito.verify(tourDao).updateStatus(TOUR_ID, REJECTED_STATUS_ID);
+    }
+
+    @Test
+    void approveShouldThrowExceptionWhenTourIsNotPending() {
+        // Arrange: mock an already approved tour.
+        testTour.setStatus(new TourStatus(APPROVED_STATUS_ID, TourStatusName.APPROVED));
+        Mockito.when(tourDao.findById(TOUR_ID)).thenReturn(Optional.of(testTour));
+
+        // Act and assert: an approved tour cannot be approved again.
+        Assertions.assertThrows(ValidationException.class, () -> tourService.approve(TOUR_ID));
+
+        // Verify: no status change is sent to the DAO.
+        Mockito.verify(tourDao, Mockito.never()).updateStatus(Mockito.anyLong(), Mockito.anyLong());
     }
 
     @Test

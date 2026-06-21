@@ -13,6 +13,8 @@ public interface TourService {
 
     List<Tour> findByLocation(Long locationId);
 
+    List<Tour> findByManager(Long managerId);
+
     List<Tour> findByStatus(TourStatusName status);
 
     Tour create(Tour tour);

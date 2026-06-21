@@ -1,7 +1,4 @@
 package com.nargiza.tourbooking.security;
 
-public interface PasswordEncoder {
-    String encode(String rawPassword);
-
-    boolean matches(String rawPassword, String passwordHash);
+public interface PasswordEncoder extends org.springframework.security.crypto.password.PasswordEncoder {
 }

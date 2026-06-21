@@ -19,16 +19,16 @@ public class UserDaoJdbcImpl implements UserDao {
     private final ConnectionPool connectionPool;
 
     private static final String BASE_SELECT =
-            "SELECT id, first_name, last_name, email, password_hash, phone_number, is_blocked, role_id FROM users ";
+            "SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, " +
+                    "u.phone_number, u.is_blocked, r.id AS role_id, r.name AS role_name " +
+                    "FROM users u " +
+                    "JOIN roles r ON u.role_id = r.id ";
 
-    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE id = ?";
+    private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE u.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
-    private static final String FIND_BY_EMAIL_SQL = BASE_SELECT + "WHERE email = ?";
-    private static final String FIND_BY_PHONE_SQL = BASE_SELECT + "WHERE phone_number = ?";
-
-    private static final String FIND_BY_ROLE_NAME_SQL =
-            "SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, u.phone_number, u.is_blocked, u.role_id " +
-                    "FROM users u JOIN roles r ON u.role_id = r.id WHERE r.name = ?";
+    private static final String FIND_BY_EMAIL_SQL = BASE_SELECT + "WHERE u.email = ?";
+    private static final String FIND_BY_PHONE_SQL = BASE_SELECT + "WHERE u.phone_number = ?";
+    private static final String FIND_BY_ROLE_NAME_SQL = BASE_SELECT + "WHERE r.name = ?";
 
     private static final String SAVE_SQL =
             "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) " +
@@ -36,8 +36,7 @@ public class UserDaoJdbcImpl implements UserDao {
 
     private static final String UPDATE_SQL =
             "UPDATE users SET first_name = ?, last_name = ?, email = ?, password_hash = ?, " +
-                    "phone_number = ?, is_blocked = ?, role_id = ? WHERE id = ? " +
-                    "RETURNING id, first_name, last_name, email, password_hash, phone_number, is_blocked, role_id";
+                    "phone_number = ?, is_blocked = ?, role_id = ? WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM users WHERE id = ?";
     private static final String BLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = true WHERE id = ?";
@@ -56,7 +55,10 @@ public class UserDaoJdbcImpl implements UserDao {
                 rs.getString("password_hash"),
                 rs.getBoolean("is_blocked"),
                 rs.getString("phone_number"),
-                new Role(rs.getLong("role_id"))
+                new Role(
+                        rs.getLong("role_id"),
+                        RoleName.valueOf(rs.getString("role_name"))
+                )
         );
     }
 
@@ -272,11 +274,9 @@ public class UserDaoJdbcImpl implements UserDao {
                 ps.setLong(7, user.getRole().getId());
                 ps.setLong(8, user.getId());
 
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return mapRow(rs);
-                    }
+                int affectedRows = ps.executeUpdate();
 
+                if (affectedRows == 0) {
                     throw new DaoException("Failed to update user, no rows were affected: " + user.getId());
                 }
             }
@@ -287,6 +287,9 @@ public class UserDaoJdbcImpl implements UserDao {
                 connectionPool.releaseConnection(connection);
             }
         }
+
+        return findById(user.getId())
+                .orElseThrow(() -> new DaoException("Updated user was not found: " + user.getId()));
     }
 
     @Override

@@ -7,7 +7,7 @@ public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServlet
     @Override
     protected Class<?>[] getRootConfigClasses() {
         // Tell Spring which class should configure services and database access.
-        return new Class<?>[]{RootConfig.class};
+        return new Class<?>[]{RootConfig.class, SecurityConfig.class};
     }
 
     @Override

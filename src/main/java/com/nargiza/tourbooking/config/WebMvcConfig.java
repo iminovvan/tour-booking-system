@@ -9,6 +9,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver;
 import org.thymeleaf.spring6.view.ThymeleafViewResolver;
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 
 @Configuration
 @EnableWebMvc
@@ -32,6 +33,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // Configure Thymeleaf to use the template resolver above.
         SpringTemplateEngine engine = new SpringTemplateEngine();
         engine.setTemplateResolver(templateResolver);
+        // Enable Thymeleaf attributes such as sec:authorize for role-based UI elements.
+        engine.addDialect(new SpringSecurityDialect());
 
         return engine;
     }

@@ -6,11 +6,11 @@ import java.security.NoSuchAlgorithmException;
 
 public class Sha256PasswordEncoder implements PasswordEncoder {
     @Override
-    public String encode(String rawPassword) {
+    public String encode(CharSequence rawPassword) {
         try {
             MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
 
-            byte[] hashBytes = messageDigest.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
+            byte[] hashBytes = messageDigest.digest(rawPassword.toString().getBytes(StandardCharsets.UTF_8));
 
             StringBuilder hashString = new StringBuilder();
 
@@ -26,7 +26,7 @@ public class Sha256PasswordEncoder implements PasswordEncoder {
     }
 
     @Override
-    public boolean matches(String rawPassword, String passwordHash) {
+    public boolean matches(CharSequence rawPassword, String passwordHash) {
         return encode(rawPassword).equals(passwordHash);
     }
 }

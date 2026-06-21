@@ -6,6 +6,7 @@ import com.nargiza.tourbooking.db.ConnectionPool;
 import com.nargiza.tourbooking.model.Location;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
+import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 
 import java.math.BigDecimal;
@@ -23,7 +24,7 @@ public class TourDaoJdbcImpl implements TourDao {
     private static final String BASE_SELECT =
             "SELECT t.id, t.title, t.description, t.price, t.duration_days, t.available_seats, " +
                     "l.id AS location_id, l.country AS location_country, l.city AS location_city, " +
-                    "ts.id AS status_id, ts.name AS status_name " +
+                    "ts.id AS status_id, ts.name AS status_name, t.manager_id " +
                     "FROM tours t " +
                     "JOIN locations l ON t.location_id = l.id " +
                     "JOIN tour_statuses ts ON t.status_id = ts.id ";
@@ -31,11 +32,12 @@ public class TourDaoJdbcImpl implements TourDao {
     private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE t.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
     private static final String FIND_BY_LOCATION_ID_SQL = BASE_SELECT + "WHERE t.location_id = ?";
+    private static final String FIND_BY_MANAGER_ID_SQL = BASE_SELECT + "WHERE t.manager_id = ?";
     private static final String FIND_BY_STATUS_NAME_SQL = BASE_SELECT + "WHERE ts.name = ?";
 
     private static final String SAVE_SQL =
-            "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+            "INSERT INTO tours (title, description, price, duration_days, available_seats, location_id, status_id, manager_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
     private static final String UPDATE_SQL =
             "UPDATE tours SET title = ?, description = ?, price = ?, duration_days = ?, available_seats = ?, " +
@@ -62,8 +64,9 @@ public class TourDaoJdbcImpl implements TourDao {
         String locationCity = rs.getString("location_city");
         Long statusId = rs.getLong("status_id");
         TourStatusName statusName = TourStatusName.valueOf(rs.getString("status_name"));
+        Long managerId = rs.getLong("manager_id");
 
-        return new Tour(
+        Tour tour = new Tour(
                 id,
                 title,
                 description,
@@ -73,11 +76,18 @@ public class TourDaoJdbcImpl implements TourDao {
                 new Location(locationId, locationCountry, locationCity),
                 new TourStatus(statusId, statusName)
         );
+        tour.setManager(new User(managerId));
+        return tour;
     }
 
     @Override
     public List<Tour> findByLocationId(Long locationId) {
         return findListByLong(FIND_BY_LOCATION_ID_SQL, locationId, "location id");
+    }
+
+    @Override
+    public List<Tour> findByManagerId(Long managerId) {
+        return findListByLong(FIND_BY_MANAGER_ID_SQL, managerId, "manager id");
     }
 
     @Override
@@ -205,6 +215,7 @@ public class TourDaoJdbcImpl implements TourDao {
                 ps.setInt(5, tour.getAvailableSeats());
                 ps.setLong(6, tour.getLocation().getId());
                 ps.setLong(7, tour.getStatus().getId());
+                ps.setLong(8, tour.getManager().getId());
 
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
