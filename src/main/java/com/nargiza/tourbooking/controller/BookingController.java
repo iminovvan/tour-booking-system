@@ -47,9 +47,12 @@ public class BookingController {
     }
 
     @GetMapping("/bookings")
-    public String findMyBookings(Authentication authentication, Model model) {
+    public String findMyBookings(@RequestParam(name = "page", defaultValue = "0") int page,
+                                 Authentication authentication, Model model) {
         User user = currentUser(authentication);
-        model.addAttribute("bookings", bookingService.findByUserId(user.getId()));
+        PageResult<Booking> bookingPage = bookingService.findPageByUserId(user.getId(), page, BOOKINGS_PER_PAGE);
+        model.addAttribute("bookings", bookingPage.getContent());
+        model.addAttribute("page", bookingPage);
         return "bookings";
     }
 

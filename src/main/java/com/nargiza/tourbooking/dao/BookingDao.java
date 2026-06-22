@@ -14,6 +14,8 @@ public interface BookingDao extends CrudDao<Booking, Long> {
 
     PageResult<Booking> findPageByManagerId(Long managerId, int page, int size);
 
+    PageResult<Booking> findPageByUserId(Long userId, int page, int size);
+
     boolean confirmWithSeatReservation(Long bookingId, Long pendingStatusId, Long confirmedStatusId);
     void updateStatus(Long bookingId, Long statusId);
 }

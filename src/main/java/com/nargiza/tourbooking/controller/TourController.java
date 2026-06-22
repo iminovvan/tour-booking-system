@@ -111,8 +111,10 @@ public class TourController {
     }
 
     @GetMapping("/admin/tours")
-    public String findAllForAdmin(Model model) {
-        model.addAttribute("tours", tourService.findAll());
+    public String findAllForAdmin(@RequestParam(name = "page", defaultValue = "0") int page, Model model) {
+        PageResult<Tour> tourPage = tourService.findPage(page, TOURS_PER_PAGE);
+        model.addAttribute("tours", tourPage.getContent());
+        model.addAttribute("page", tourPage);
         return "admin-tours";
     }
 

@@ -45,6 +45,8 @@ public class TourDaoJdbcImpl implements TourDao {
     private static final String FIND_PAGE_BY_MANAGER_ID_SQL = BASE_SELECT +
             "WHERE t.manager_id = ? ORDER BY t.start_date NULLS LAST, t.id LIMIT ? OFFSET ?";
     private static final String COUNT_BY_MANAGER_ID_SQL = "SELECT COUNT(*) FROM tours WHERE manager_id = ?";
+    private static final String FIND_PAGE_SQL = BASE_SELECT + "ORDER BY t.start_date NULLS LAST, t.id LIMIT ? OFFSET ?";
+    private static final String COUNT_ALL_SQL = "SELECT COUNT(*) FROM tours";
 
     private static final String SAVE_SQL =
             "INSERT INTO tours (title, description, price, duration_days, available_seats, start_date, location_id, status_id, manager_id) " +
@@ -202,6 +204,39 @@ public class TourDaoJdbcImpl implements TourDao {
         }
     }
 
+    @Override
+    public PageResult<Tour> findPage(int requestedPage, int requestedSize) {
+        int size = Math.max(1, requestedSize);
+        int page = Math.max(0, requestedPage);
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+            int totalTours = countAllTours(connection);
+            int totalPages = (int) Math.ceil((double) totalTours / size);
+            page = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_PAGE_SQL)) {
+                ps.setInt(1, size);
+                ps.setInt(2, page * size);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Tour> tours = new ArrayList<>();
+                    while (rs.next()) {
+                        tours.add(mapRow(rs));
+                    }
+                    return new PageResult<>(tours, page, totalPages);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find a page of all tours", e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
     private int countToursByStatus(Connection connection, TourStatusName statusName) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(COUNT_BY_STATUS_NAME_SQL)) {
             ps.setString(1, statusName.name());
@@ -221,6 +256,14 @@ public class TourDaoJdbcImpl implements TourDao {
                 rs.next();
                 return rs.getInt(1);
             }
+        }
+    }
+
+    private int countAllTours(Connection connection) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(COUNT_ALL_SQL);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
         }
     }
 

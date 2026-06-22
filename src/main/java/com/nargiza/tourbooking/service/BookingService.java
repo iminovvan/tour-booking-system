@@ -19,6 +19,8 @@ public interface BookingService {
 
     PageResult<Booking> findPageByManagerId(Long managerId, int page, int size);
 
+    PageResult<Booking> findPageByUserId(Long userId, int page, int size);
+
     Booking create(Booking booking);
 
     void cancel(Long id);

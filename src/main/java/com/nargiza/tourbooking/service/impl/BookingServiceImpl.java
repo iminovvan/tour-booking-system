@@ -62,6 +62,11 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public PageResult<Booking> findPageByUserId(Long userId, int page, int size) {
+        return bookingDao.findPageByUserId(userId, page, size);
+    }
+
+    @Override
     public Booking create(Booking booking) {
         if (booking == null || booking.getTour() == null || booking.getTour().getId() == null) {
             throw new ValidationException("A tour must be selected.");

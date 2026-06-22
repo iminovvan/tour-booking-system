@@ -62,6 +62,11 @@ public class TourServiceImpl implements TourService {
     }
 
     @Override
+    public PageResult<Tour> findPage(int page, int size) {
+        return tourDao.findPage(page, size);
+    }
+
+    @Override
     public Tour create(Tour tour) {
         TourStatus pendingStatus = tourStatusDao.findByName(TourStatusName.PENDING)
                 .orElseThrow(() -> new NotFoundException("Pending tour status not found."));
