@@ -45,6 +45,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher("/resources/**")).permitAll()
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher("/error/403")).permitAll()
 
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher(HttpMethod.GET, "/tours/new"))
@@ -96,6 +98,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(Customizer.withDefaults())
+                .exceptionHandling(exceptions -> exceptions.accessDeniedPage("/error/403"))
                 .build();
     }
 

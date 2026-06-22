@@ -1,12 +1,15 @@
 package com.nargiza.tourbooking.controller;
 
 import com.nargiza.tourbooking.dto.BookingCreateRequest;
+import com.nargiza.tourbooking.exception.AccessDeniedException;
+import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.UnauthorizedException;
 import com.nargiza.tourbooking.model.Booking;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.service.BookingService;
 import com.nargiza.tourbooking.service.UserService;
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,7 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class BookingController {
@@ -27,9 +29,9 @@ public class BookingController {
     }
 
     @PostMapping("/bookings")
-    public String create(@ModelAttribute BookingCreateRequest request, Authentication authentication) {
+    public String create(@Valid @ModelAttribute BookingCreateRequest request, Authentication authentication) {
         User user = userService.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found."));
+                .orElseThrow(() -> new UnauthorizedException("Authenticated user not found."));
 
         Booking booking = new Booking();
         booking.setUser(user);
@@ -52,10 +54,10 @@ public class BookingController {
     public String cancel(@PathVariable("id") Long id, Authentication authentication) {
         User user = currentUser(authentication);
         Booking booking = bookingService.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+                .orElseThrow(() -> new NotFoundException("Booking not found."));
 
         if (!booking.getUser().getId().equals(user.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot cancel this booking.");
+            throw new AccessDeniedException("You cannot cancel this booking.");
         }
 
         bookingService.cancel(id);
@@ -73,10 +75,10 @@ public class BookingController {
     public String confirm(@PathVariable("id") Long id, Authentication authentication) {
         User manager = currentUser(authentication);
         Booking booking = bookingService.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+                .orElseThrow(() -> new NotFoundException("Booking not found."));
 
         if (!booking.getTour().getManager().getId().equals(manager.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot confirm this booking.");
+            throw new AccessDeniedException("You cannot confirm this booking.");
         }
 
         bookingService.confirm(id);
@@ -85,6 +87,6 @@ public class BookingController {
 
     private User currentUser(Authentication authentication) {
         return userService.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found."));
+                .orElseThrow(() -> new UnauthorizedException("Authenticated user not found."));
     }
 }

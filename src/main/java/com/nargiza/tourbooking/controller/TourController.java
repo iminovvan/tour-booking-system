@@ -1,6 +1,9 @@
 package com.nargiza.tourbooking.controller;
 
 import com.nargiza.tourbooking.dto.TourCreateRequest;
+import com.nargiza.tourbooking.exception.AccessDeniedException;
+import com.nargiza.tourbooking.exception.NotFoundException;
+import com.nargiza.tourbooking.exception.UnauthorizedException;
 import com.nargiza.tourbooking.model.Location;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.User;
@@ -8,7 +11,7 @@ import com.nargiza.tourbooking.model.enums.TourStatusName;
 import com.nargiza.tourbooking.service.LocationService;
 import com.nargiza.tourbooking.service.TourService;
 import com.nargiza.tourbooking.service.UserService;
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,7 +19,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class TourController {
@@ -41,10 +43,10 @@ public class TourController {
     @GetMapping("/tours/{id}")
     public String findById(@PathVariable("id") Long id, Authentication authentication, Model model) {
         Tour tour = tourService.findById(id)
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour not found."));
+                .orElseThrow(() -> new NotFoundException("Tour not found."));
 
         if (!canViewTour(tour, authentication)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot view this tour.");
+            throw new AccessDeniedException("You cannot view this tour.");
         }
 
         model.addAttribute("tour", tour);
@@ -62,7 +64,7 @@ public class TourController {
     // When manager clicks on Create Tour, web browser sends a new request.
     @PostMapping("/tours")
     // ModelAttribute tell Spring to create new TourCreateRequest object and set data submitted in the form.
-    public String create(@ModelAttribute("tour") TourCreateRequest request, Authentication authentication) {
+    public String create(@Valid @ModelAttribute("tour") TourCreateRequest request, Authentication authentication) {
         Tour tour = new Tour();
 
         tour.setTitle(request.getTitle());
@@ -114,7 +116,7 @@ public class TourController {
 
     private User currentUser(Authentication authentication) {
         return userService.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found."));
+                .orElseThrow(() -> new UnauthorizedException("Authenticated user not found."));
     }
 
     private boolean canViewTour(Tour tour, Authentication authentication) {

@@ -53,6 +53,10 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public Booking create(Booking booking) {
+        if (booking == null || booking.getTour() == null || booking.getTour().getId() == null) {
+            throw new ValidationException("A tour must be selected.");
+        }
+
         Tour tour = tourDao.findById(booking.getTour().getId())
                 .orElseThrow(() -> new NotFoundException("Tour not found."));
 

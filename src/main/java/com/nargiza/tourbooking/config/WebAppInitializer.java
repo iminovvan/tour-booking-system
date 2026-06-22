@@ -1,5 +1,6 @@
 package com.nargiza.tourbooking.config;
 
+import jakarta.servlet.ServletRegistration;
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
 
 public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
@@ -20,5 +21,11 @@ public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServlet
     protected String[] getServletMappings() {
         // Tell the DispatcherServlet to handle all requests.
         return new String[]{"/"};
+    }
+
+    @Override
+    protected void customizeRegistration(ServletRegistration.Dynamic registration) {
+        // Let the global exception handler render the application's 404 page for unknown URLs.
+        registration.setInitParameter("throwExceptionIfNoHandlerFound", "true");
     }
 }
