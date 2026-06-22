@@ -11,10 +11,14 @@ import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.RoleName;
 import com.nargiza.tourbooking.security.PasswordEncoder;
 import com.nargiza.tourbooking.service.AuthService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 
 public class AuthServiceImpl implements AuthService {
+    private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
+
 
     private final UserDao userDao;
     private final RoleDao roleDao;
@@ -56,7 +60,9 @@ public class AuthServiceImpl implements AuthService {
         user.setRole(role);
         user.setPasswordHash(hashedPassword);
 
-        return userDao.save(user);
+        User savedUser = userDao.save(user);
+        logger.info("User registered: userId={}, role={}", savedUser.getId(), roleName);
+        return savedUser;
     }
 
     @Override
@@ -72,6 +78,7 @@ public class AuthServiceImpl implements AuthService {
             throw new ValidationException("Incorrect password");
         }
 
+        logger.info("User credentials verified: userId={}", user.getId());
         return user;
     }
 }

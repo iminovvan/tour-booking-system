@@ -8,11 +8,15 @@ import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 import com.nargiza.tourbooking.service.TourService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
 
 public class TourServiceImpl implements TourService {
+    private static final Logger logger = LoggerFactory.getLogger(TourServiceImpl.class);
+
     private final TourDao tourDao;
     private final TourStatusDao tourStatusDao;
 
@@ -53,7 +57,10 @@ public class TourServiceImpl implements TourService {
 
         tour.setStatus(pendingStatus);
 
-        return tourDao.save(tour);
+        Tour savedTour = tourDao.save(tour);
+        logger.info("Tour created: tourId={}, managerId={}", savedTour.getId(),
+                savedTour.getManager() == null ? null : savedTour.getManager().getId());
+        return savedTour;
     }
 
     @Override
@@ -64,11 +71,13 @@ public class TourServiceImpl implements TourService {
     @Override
     public void approve(Long id) {
         updateStatus(id, TourStatusName.APPROVED);
+        logger.info("Tour approved: tourId={}", id);
     }
 
     @Override
     public void reject(Long id) {
         updateStatus(id, TourStatusName.REJECTED);
+        logger.info("Tour rejected: tourId={}", id);
     }
 
     private void updateStatus(Long id, TourStatusName statusName) {

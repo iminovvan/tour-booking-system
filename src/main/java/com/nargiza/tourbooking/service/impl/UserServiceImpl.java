@@ -4,11 +4,15 @@ import com.nargiza.tourbooking.dao.UserDao;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
 
 public class UserServiceImpl implements UserService {
+    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+
     private final UserDao userDao;
 
     public UserServiceImpl(UserDao userDao) {
@@ -42,6 +46,7 @@ public class UserServiceImpl implements UserService {
 
         user.setBlocked(true);
         userDao.update(user);
+        logger.info("User blocked: userId={}", id);
     }
 
     @Override
@@ -51,5 +56,6 @@ public class UserServiceImpl implements UserService {
 
         user.setBlocked(false);
         userDao.update(user);
+        logger.info("User unblocked: userId={}", id);
     }
 }

@@ -11,11 +11,15 @@ import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 import com.nargiza.tourbooking.service.BookingService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
 
 public class BookingServiceImpl implements BookingService {
+    private static final Logger logger = LoggerFactory.getLogger(BookingServiceImpl.class);
+
     private final BookingDao bookingDao;
     private final BookingStatusDao bookingStatusDao;
     private final TourDao tourDao;
@@ -80,12 +84,17 @@ public class BookingServiceImpl implements BookingService {
         booking.setTotalPrice(tour.getPrice().multiply(java.math.BigDecimal.valueOf(booking.getBookedSeats())));
         booking.setStatus(pendingStatus);
 
-        return bookingDao.save(booking);
+        Booking savedBooking = bookingDao.save(booking);
+        logger.info("Booking created: bookingId={}, tourId={}, userId={}, seats={}",
+                savedBooking.getId(), tour.getId(),
+                booking.getUser() == null ? null : booking.getUser().getId(), booking.getBookedSeats());
+        return savedBooking;
     }
 
     @Override
     public void cancel(Long id) {
         updateStatus(id, BookingStatusName.CANCELLED);
+        logger.info("Booking cancelled: bookingId={}", id);
     }
 
     @Override
@@ -103,6 +112,8 @@ public class BookingServiceImpl implements BookingService {
         if (!confirmed) {
             throw new ValidationException("Not enough available seats to confirm this booking.");
         }
+
+        logger.info("Booking confirmed: bookingId={}, tourId={}", booking.getId(), booking.getTour().getId());
     }
 
     private void updateStatus(Long id, BookingStatusName bookingStatusName) {
