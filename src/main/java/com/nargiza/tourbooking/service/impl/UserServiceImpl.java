@@ -1,6 +1,7 @@
 package com.nargiza.tourbooking.service.impl;
 
 import com.nargiza.tourbooking.dao.UserDao;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.service.UserService;
@@ -22,6 +23,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<User> findAll() {
         return userDao.findAll();
+    }
+
+    @Override
+    public PageResult<User> findPage(int page, int size) {
+        return userDao.findPage(page, size);
     }
 
     @Override

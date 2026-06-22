@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.dao.impl;
 import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.dao.UserDao;
 import com.nargiza.tourbooking.db.ConnectionPool;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.Role;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.RoleName;
@@ -29,6 +30,8 @@ public class UserDaoJdbcImpl implements UserDao {
     private static final String FIND_BY_EMAIL_SQL = BASE_SELECT + "WHERE u.email = ?";
     private static final String FIND_BY_PHONE_SQL = BASE_SELECT + "WHERE u.phone_number = ?";
     private static final String FIND_BY_ROLE_NAME_SQL = BASE_SELECT + "WHERE r.name = ?";
+    private static final String FIND_PAGE_SQL = BASE_SELECT + "ORDER BY u.id LIMIT ? OFFSET ?";
+    private static final String COUNT_ALL_SQL = "SELECT COUNT(*) FROM users";
 
     private static final String SAVE_SQL =
             "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) " +
@@ -125,6 +128,47 @@ public class UserDaoJdbcImpl implements UserDao {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
             }
+        }
+    }
+
+    @Override
+    public PageResult<User> findPage(int requestedPage, int requestedSize) {
+        int size = Math.max(1, requestedSize);
+        int page = Math.max(0, requestedPage);
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+            int totalUsers = countUsers(connection);
+            int totalPages = (int) Math.ceil((double) totalUsers / size);
+            page = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_PAGE_SQL)) {
+                ps.setInt(1, size);
+                ps.setInt(2, page * size);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<User> users = new ArrayList<>();
+                    while (rs.next()) {
+                        users.add(mapRow(rs));
+                    }
+                    return new PageResult<>(users, page, totalPages);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find a page of users", e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private int countUsers(Connection connection) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(COUNT_ALL_SQL);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
         }
     }
 

@@ -117,8 +117,10 @@ public class TourController {
     }
 
     @GetMapping("/admin/tours/pending")
-    public String findPendingForAdmin(Model model) {
-        model.addAttribute("tours", tourService.findByStatus(TourStatusName.PENDING));
+    public String findPendingForAdmin(@RequestParam(name = "page", defaultValue = "0") int page, Model model) {
+        PageResult<Tour> tourPage = tourService.findPageByStatus(TourStatusName.PENDING, page, TOURS_PER_PAGE);
+        model.addAttribute("tours", tourPage.getContent());
+        model.addAttribute("page", tourPage);
         return "admin-pending-tours";
     }
 
