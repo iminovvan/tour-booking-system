@@ -1,5 +1,6 @@
 package com.nargiza.tourbooking.service;
 
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.Booking;
 
 import java.util.List;
@@ -15,6 +16,8 @@ public interface BookingService {
     List<Booking> findByTourId(Long tourId);
 
     List<Booking> findByManagerId(Long managerId);
+
+    PageResult<Booking> findPageByManagerId(Long managerId, int page, int size);
 
     Booking create(Booking booking);
 

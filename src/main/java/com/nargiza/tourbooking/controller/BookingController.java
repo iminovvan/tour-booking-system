@@ -1,6 +1,7 @@
 package com.nargiza.tourbooking.controller;
 
 import com.nargiza.tourbooking.dto.BookingCreateRequest;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.exception.AccessDeniedException;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.UnauthorizedException;
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class BookingController {
+    private static final int BOOKINGS_PER_PAGE = 6;
     private final BookingService bookingService;
     private final UserService userService;
 
@@ -65,9 +68,12 @@ public class BookingController {
     }
 
     @GetMapping("/manager/bookings")
-    public String findManagerBookings(Authentication authentication, Model model) {
+    public String findManagerBookings(@RequestParam(name = "page", defaultValue = "0") int page,
+                                      Authentication authentication, Model model) {
         User manager = currentUser(authentication);
-        model.addAttribute("bookings", bookingService.findByManagerId(manager.getId()));
+        PageResult<Booking> bookingPage = bookingService.findPageByManagerId(manager.getId(), page, BOOKINGS_PER_PAGE);
+        model.addAttribute("bookings", bookingPage.getContent());
+        model.addAttribute("page", bookingPage);
         return "manager-bookings";
     }
 

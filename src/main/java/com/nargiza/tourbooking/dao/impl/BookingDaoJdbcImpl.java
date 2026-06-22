@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.dao.impl;
 import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.db.ConnectionPool;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.*;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;
 
@@ -44,6 +45,10 @@ public class BookingDaoJdbcImpl implements BookingDao {
     private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE b.user_id = ?";
     private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE b.tour_id = ?";
     private static final String FIND_BY_MANAGER_ID_SQL = BASE_SELECT + "WHERE t.manager_id = ?";
+    private static final String FIND_PAGE_BY_MANAGER_ID_SQL = BASE_SELECT +
+            "WHERE t.manager_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?";
+    private static final String COUNT_BY_MANAGER_ID_SQL =
+            "SELECT COUNT(*) FROM bookings b JOIN tours t ON b.tour_id = t.id WHERE t.manager_id = ?";
     private static final String UPDATE_STATUS_SQL =
             "UPDATE bookings SET status_id = ? WHERE id = ?";
 
@@ -180,6 +185,51 @@ public class BookingDaoJdbcImpl implements BookingDao {
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public PageResult<Booking> findPageByManagerId(Long managerId, int requestedPage, int requestedSize) {
+        int size = Math.max(1, requestedSize);
+        int page = Math.max(0, requestedPage);
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+            int totalBookings = countBookingsByManager(connection, managerId);
+            int totalPages = (int) Math.ceil((double) totalBookings / size);
+            page = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_PAGE_BY_MANAGER_ID_SQL)) {
+                ps.setLong(1, managerId);
+                ps.setInt(2, size);
+                ps.setInt(3, page * size);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Booking> bookings = new ArrayList<>();
+                    while (rs.next()) {
+                        bookings.add(mapRow(rs));
+                    }
+                    return new PageResult<>(bookings, page, totalPages);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find a page of bookings by manager id: " + managerId, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private int countBookingsByManager(Connection connection, Long managerId) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(COUNT_BY_MANAGER_ID_SQL)) {
+            ps.setLong(1, managerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.nargiza.tourbooking.dao;
 
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.Booking;
 import com.nargiza.tourbooking.model.enums.BookingStatusName;
 
@@ -10,6 +11,8 @@ public interface BookingDao extends CrudDao<Booking, Long> {
     List<Booking> findByTourId(Long tourId);
 
     List<Booking> findByManagerId(Long managerId);
+
+    PageResult<Booking> findPageByManagerId(Long managerId, int page, int size);
 
     boolean confirmWithSeatReservation(Long bookingId, Long pendingStatusId, Long confirmedStatusId);
     void updateStatus(Long bookingId, Long statusId);

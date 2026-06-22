@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.service.impl;
 import com.nargiza.tourbooking.dao.BookingDao;
 import com.nargiza.tourbooking.dao.BookingStatusDao;
 import com.nargiza.tourbooking.dao.TourDao;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Booking;
@@ -53,6 +54,11 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public List<Booking> findByManagerId(Long managerId) {
         return bookingDao.findByManagerId(managerId);
+    }
+
+    @Override
+    public PageResult<Booking> findPageByManagerId(Long managerId, int page, int size) {
+        return bookingDao.findPageByManagerId(managerId, page, size);
     }
 
     @Override
