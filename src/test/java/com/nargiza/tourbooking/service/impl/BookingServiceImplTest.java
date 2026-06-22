@@ -21,6 +21,7 @@ import org.mockito.Mockito;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 public class BookingServiceImplTest {
     private static final Long BOOKING_ID = 1L;
@@ -56,6 +57,7 @@ public class BookingServiceImplTest {
         testTour.setId(TOUR_ID);
         testTour.setPrice(TOUR_PRICE);
         testTour.setAvailableSeats(AVAILABLE_SEATS);
+        testTour.setStartDate(LocalDate.now().plusDays(1));
         testTour.setStatus(new TourStatus(1L, TourStatusName.APPROVED));
 
         testBooking = new Booking();

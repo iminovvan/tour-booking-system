@@ -13,10 +13,13 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+    private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
     @Bean
     public UserDetailsService userDetailsService(UserDao userDao) {
         return new DatabaseUserDetailsService(userDao);
@@ -47,6 +50,10 @@ public class SecurityConfig {
                                 .matcher("/resources/**")).permitAll()
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher("/error/403")).permitAll()
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher("/login")).permitAll()
+                        .requestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher("/register")).permitAll()
 
                         .requestMatchers(PathPatternRequestMatcher.withDefaults()
                                 .matcher(HttpMethod.GET, "/tours/new"))
@@ -97,7 +104,17 @@ public class SecurityConfig {
 
                         .anyRequest().authenticated()
                 )
-                .formLogin(Customizer.withDefaults())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/tours", true)
+                        .failureHandler((request, response, exception) -> {
+                            logger.warn("Login rejected for submitted email: {}", request.getParameter("email"));
+                            response.sendRedirect(request.getContextPath() + "/login?error");
+                        })
+                        .permitAll())
                 .exceptionHandling(exceptions -> exceptions.accessDeniedPage("/error/403"))
                 .build();
     }

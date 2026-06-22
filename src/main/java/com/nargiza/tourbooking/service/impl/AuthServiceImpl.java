@@ -15,9 +15,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 public class AuthServiceImpl implements AuthService {
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9]{10,15}$");
 
 
     private final UserDao userDao;
@@ -32,19 +35,20 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public User register(RegisterRequest request) {
+        validateRegistration(request);
+
         if (userDao.findByEmail(request.getEmail()).isPresent()) {
+            logger.warn("Registration rejected: email is already registered");
             throw new ValidationException("User with such email already exists");
         }
 
         if (userDao.findByPhoneNumber(request.getPhoneNumber()).isPresent()) {
+            logger.warn("Registration rejected: phone number is already registered");
             throw new ValidationException("User with such phone number already exists");
         }
 
-        RoleName roleName = request.getRoleName() == null ? RoleName.USER : request.getRoleName();
-
-        if (roleName == RoleName.ADMIN) {
-            throw new ValidationException("User must not have ADMIN role");
-        }
+        // Public registration always creates a regular user account.
+        RoleName roleName = RoleName.USER;
 
         Role role = roleDao.findByName(roleName)
                 .orElseThrow(() -> new NotFoundException("Role not found"));
@@ -80,5 +84,32 @@ public class AuthServiceImpl implements AuthService {
 
         logger.info("User credentials verified: userId={}", user.getId());
         return user;
+    }
+
+    // The service repeats key rules so registration is safe even without the web form.
+    private void validateRegistration(RegisterRequest request) {
+        if (request == null) {
+            throw new ValidationException("Registration data is required.");
+        }
+        if (!hasLength(request.getFirstName(), 2, 50)) {
+            throw new ValidationException("First name must contain from 2 to 50 characters.");
+        }
+        if (!hasLength(request.getLastName(), 2, 50)) {
+            throw new ValidationException("Last name must contain from 2 to 50 characters.");
+        }
+        if (request.getEmail() == null || request.getEmail().length() > 100 || !EMAIL_PATTERN.matcher(request.getEmail()).matches()) {
+            throw new ValidationException("Enter a valid email address.");
+        }
+        if (request.getPassword() == null || request.getPassword().length() < 8 || request.getPassword().length() > 72
+                || !request.getPassword().matches(".*[A-Za-z].*") || !request.getPassword().matches(".*\\d.*")) {
+            throw new ValidationException("Password must contain 8 to 72 characters, including a letter and a number.");
+        }
+        if (request.getPhoneNumber() == null || !PHONE_PATTERN.matcher(request.getPhoneNumber()).matches()) {
+            throw new ValidationException("Enter a valid phone number with 10 to 15 digits.");
+        }
+    }
+
+    private boolean hasLength(String value, int min, int max) {
+        return value != null && !value.isBlank() && value.trim().length() >= min && value.trim().length() <= max;
     }
 }

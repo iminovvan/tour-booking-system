@@ -11,7 +11,7 @@
 <nav class="navbar navbar-expand-md navbar-dark site-navbar"><div class="container page-shell">
     <a class="navbar-brand fw-semibold" th:href="@{/}" th:text="#{app.name}">Tour Booking System</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="mainNav"><div class="navbar-nav ms-auto"><a class="nav-link active" th:href="@{/}" th:text="#{nav.home}">Home</a><a class="nav-link" th:href="@{/tours}" th:text="#{nav.tours}">Tours</a></div><div th:replace="~{fragments/language-switcher :: switcher}"></div></div>
+    <div class="collapse navbar-collapse" id="mainNav"><div class="navbar-nav ms-auto align-items-md-center"><a class="nav-link active" th:href="@{/}" th:text="#{nav.home}">Home</a><a class="nav-link" th:href="@{/tours}" th:text="#{nav.tours}">Tours</a><a class="btn btn-outline-light btn-sm ms-md-2" th:href="@{/login}" th:text="#{nav.login}">Log in</a><a class="btn btn-light btn-sm ms-md-2" th:href="@{/register}" th:text="#{nav.register}">Register</a></div><div th:replace="~{fragments/language-switcher :: switcher}"></div></div>
 </div></nav>
 <main class="container page-shell flex-grow-1 py-5">
     <section class="text-center py-4 py-md-5">

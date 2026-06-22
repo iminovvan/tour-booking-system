@@ -6,6 +6,8 @@ import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
+import com.nargiza.tourbooking.model.Location;
+import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +17,7 @@ import org.mockito.Mockito;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 public class TourServiceImplTest {
     private static final Long TOUR_ID = 1L;
@@ -42,9 +45,13 @@ public class TourServiceImplTest {
         this.testTour = new Tour();
         this.testTour.setId(TOUR_ID);
         this.testTour.setTitle(TITLE);
+        this.testTour.setDescription("A five-day mountain tour with guided activities.");
         this.testTour.setPrice(PRICE);
         this.testTour.setDurationDays(DURATION_DAYS);
         this.testTour.setAvailableSeats(AVAILABLE_SEATS);
+        this.testTour.setStartDate(LocalDate.now().plusDays(1));
+        this.testTour.setLocation(new Location(LOCATION_ID));
+        this.testTour.setManager(new User(10L));
         this.testTour.setStatus(new TourStatus(1L, TourStatusName.PENDING));
     }
 
