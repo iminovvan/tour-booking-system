@@ -13,6 +13,8 @@ import com.nargiza.tourbooking.service.LocationService;
 import com.nargiza.tourbooking.service.TourService;
 import com.nargiza.tourbooking.service.UserService;
 import jakarta.validation.Valid;
+
+import java.time.LocalDate;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -63,6 +65,8 @@ public class TourController {
         // Create empty TourCreateRequest object named "tour" and send it to create-tour.html to render a form.
         model.addAttribute("tour", new TourCreateRequest());
         model.addAttribute("locations", locationService.findAll());
+        // The browser will not allow the manager to choose today or an earlier date.
+        model.addAttribute("earliestStartDate", LocalDate.now().plusDays(1));
         return "create-tour";
     }
 
