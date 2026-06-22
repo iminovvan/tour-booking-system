@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 public class TourServiceImpl implements TourService {
     private static final Logger logger = LoggerFactory.getLogger(TourServiceImpl.class);
@@ -68,6 +69,8 @@ public class TourServiceImpl implements TourService {
 
     @Override
     public Tour create(Tour tour) {
+        validateForCreation(tour);
+
         TourStatus pendingStatus = tourStatusDao.findByName(TourStatusName.PENDING)
                 .orElseThrow(() -> new NotFoundException("Pending tour status not found."));
 
@@ -108,5 +111,38 @@ public class TourServiceImpl implements TourService {
                 .orElseThrow(() -> new NotFoundException("Tour status not found: " + statusName));
 
         tourDao.updateStatus(tour.getId(), tourStatus.getId());
+    }
+
+    // This protects the business layer even when TourService is called without the web form.
+    private void validateForCreation(Tour tour) {
+        if (tour == null) {
+            throw new ValidationException("Tour is required.");
+        }
+        if (tour.getTitle() == null || tour.getTitle().isBlank()
+                || tour.getTitle().trim().length() < 3 || tour.getTitle().trim().length() > 100) {
+            throw new ValidationException("Tour title must contain from 3 to 100 characters.");
+        }
+        if (tour.getDescription() == null || tour.getDescription().isBlank()
+                || tour.getDescription().trim().length() < 10 || tour.getDescription().trim().length() > 2000) {
+            throw new ValidationException("Tour description must contain from 10 to 2000 characters.");
+        }
+        if (tour.getPrice() == null || tour.getPrice().signum() <= 0) {
+            throw new ValidationException("Tour price must be greater than zero.");
+        }
+        if (tour.getDurationDays() < 1) {
+            throw new ValidationException("Tour duration must be at least one day.");
+        }
+        if (tour.getAvailableSeats() < 1) {
+            throw new ValidationException("Available seats must be at least one.");
+        }
+        if (tour.getStartDate() == null || !tour.getStartDate().isAfter(LocalDate.now())) {
+            throw new ValidationException("Tour start date must be tomorrow or later.");
+        }
+        if (tour.getLocation() == null || tour.getLocation().getId() == null) {
+            throw new ValidationException("A location must be selected.");
+        }
+        if (tour.getManager() == null || tour.getManager().getId() == null) {
+            throw new ValidationException("A manager must be assigned to the tour.");
+        }
     }
 }

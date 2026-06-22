@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -64,16 +65,21 @@ public class TourController {
     public String showCreateForm(Model model) {
         // Create empty TourCreateRequest object named "tour" and send it to create-tour.html to render a form.
         model.addAttribute("tour", new TourCreateRequest());
-        model.addAttribute("locations", locationService.findAll());
-        // The browser will not allow the manager to choose today or an earlier date.
-        model.addAttribute("earliestStartDate", LocalDate.now().plusDays(1));
+        addCreateTourFormAttributes(model);
         return "create-tour";
     }
 
     // When manager clicks on Create Tour, web browser sends a new request.
     @PostMapping("/tours")
     // ModelAttribute tell Spring to create new TourCreateRequest object and set data submitted in the form.
-    public String create(@Valid @ModelAttribute("tour") TourCreateRequest request, Authentication authentication) {
+    public String create(@Valid @ModelAttribute("tour") TourCreateRequest request, BindingResult bindingResult,
+                         Authentication authentication, Model model) {
+        // When DTO validation fails, preserve the entered data and show field messages on the same form.
+        if (bindingResult.hasErrors()) {
+            addCreateTourFormAttributes(model);
+            return "create-tour";
+        }
+
         Tour tour = new Tour();
 
         tour.setTitle(request.getTitle());
@@ -144,5 +150,11 @@ public class TourController {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
 
         return isAdmin || tour.getManager().getId().equals(currentUser(authentication).getId());
+    }
+
+    private void addCreateTourFormAttributes(Model model) {
+        model.addAttribute("locations", locationService.findAll());
+        // The browser will not allow the manager to choose today or an earlier date.
+        model.addAttribute("earliestStartDate", LocalDate.now().plusDays(1));
     }
 }

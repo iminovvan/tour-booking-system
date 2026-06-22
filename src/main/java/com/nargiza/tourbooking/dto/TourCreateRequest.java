@@ -6,12 +6,16 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Size;
 
 public class TourCreateRequest {
     @NotBlank(message = "Title is required.")
+    @Size(min = 3, max = 100, message = "Title must contain from 3 to 100 characters.")
     private String title;
 
     @NotBlank(message = "Description is required.")
+    @Size(min = 10, max = 2000, message = "Description must contain from 10 to 2000 characters.")
     private String description;
 
     @NotNull(message = "Price is required.")
@@ -21,10 +25,11 @@ public class TourCreateRequest {
     @Min(value = 1, message = "Duration must be at least one day.")
     private int durationDays;
 
-    @Min(value = 0, message = "Available seats cannot be negative.")
+    @Min(value = 1, message = "Available seats must be at least one.")
     private int availableSeats;
 
     @NotNull(message = "Start date is required.")
+    @Future(message = "Start date must be tomorrow or later.")
     private LocalDate startDate;
 
     @NotNull(message = "Location is required.")
