@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 
 public class BookingServiceImpl implements BookingService {
     private static final Logger logger = LoggerFactory.getLogger(BookingServiceImpl.class);
@@ -71,12 +72,19 @@ public class BookingServiceImpl implements BookingService {
         if (booking == null || booking.getTour() == null || booking.getTour().getId() == null) {
             throw new ValidationException("A tour must be selected.");
         }
+        if (booking.getUser() == null || booking.getUser().getId() == null) {
+            throw new ValidationException("A user must be assigned to the booking.");
+        }
 
         Tour tour = tourDao.findById(booking.getTour().getId())
                 .orElseThrow(() -> new NotFoundException("Tour not found."));
 
         if (tour.getStatus().getName() != TourStatusName.APPROVED) {
             throw new ValidationException("Only approved tours can be booked.");
+        }
+
+        if (tour.getStartDate() == null || !tour.getStartDate().isAfter(LocalDate.now())) {
+            throw new ValidationException("Bookings are closed because this tour has already started.");
         }
 
         if (booking.getBookedSeats() < 1) {

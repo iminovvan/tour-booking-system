@@ -9,11 +9,13 @@ import com.nargiza.tourbooking.model.Booking;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.User;
 import com.nargiza.tourbooking.service.BookingService;
+import com.nargiza.tourbooking.service.TourService;
 import com.nargiza.tourbooking.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,15 +26,29 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class BookingController {
     private static final int BOOKINGS_PER_PAGE = 6;
     private final BookingService bookingService;
+    private final TourService tourService;
     private final UserService userService;
 
-    public BookingController(BookingService bookingService, UserService userService) {
+    public BookingController(BookingService bookingService, TourService tourService, UserService userService) {
         this.bookingService = bookingService;
+        this.tourService = tourService;
         this.userService = userService;
     }
 
     @PostMapping("/bookings")
-    public String create(@Valid @ModelAttribute BookingCreateRequest request, Authentication authentication) {
+    public String create(@Valid @ModelAttribute("booking") BookingCreateRequest request, BindingResult bindingResult,
+                         Authentication authentication, Model model) {
+        if (bindingResult.hasErrors()) {
+            Tour tour = request.getTourId() == null ? null : bookingTour(request.getTourId());
+
+            if (tour == null) {
+                throw new NotFoundException("Tour not found.");
+            }
+
+            model.addAttribute("tour", tour);
+            return "tour-details";
+        }
+
         User user = userService.findByEmail(authentication.getName())
                 .orElseThrow(() -> new UnauthorizedException("Authenticated user not found."));
 
@@ -97,5 +113,10 @@ public class BookingController {
     private User currentUser(Authentication authentication) {
         return userService.findByEmail(authentication.getName())
                 .orElseThrow(() -> new UnauthorizedException("Authenticated user not found."));
+    }
+
+    private Tour bookingTour(Long tourId) {
+        return tourService.findById(tourId)
+                .orElse(null);
     }
 }

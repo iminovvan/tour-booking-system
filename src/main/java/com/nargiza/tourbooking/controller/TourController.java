@@ -2,6 +2,7 @@ package com.nargiza.tourbooking.controller;
 
 import com.nargiza.tourbooking.dto.TourCreateRequest;
 import com.nargiza.tourbooking.dto.PageResult;
+import com.nargiza.tourbooking.dto.BookingCreateRequest;
 import com.nargiza.tourbooking.exception.AccessDeniedException;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.UnauthorizedException;
@@ -58,6 +59,7 @@ public class TourController {
         }
 
         model.addAttribute("tour", tour);
+        model.addAttribute("booking", new BookingCreateRequest());
         return "tour-details";
     }
 
