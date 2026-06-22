@@ -12,6 +12,16 @@ body {
 
 .site-navbar {
     background: #0d6efd;
+    position: relative;
+}
+
+/* Older page navbars render the shared language form beside the container. */
+.site-navbar > form {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0 !important;
 }
 
 .site-navbar .navbar-brand,
