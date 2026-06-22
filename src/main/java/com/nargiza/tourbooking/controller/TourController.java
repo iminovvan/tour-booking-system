@@ -1,6 +1,7 @@
 package com.nargiza.tourbooking.controller;
 
 import com.nargiza.tourbooking.dto.TourCreateRequest;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.exception.AccessDeniedException;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.UnauthorizedException;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class TourController {
+    private static final int TOURS_PER_PAGE = 5;
 
     private final TourService tourService;
     private final LocationService locationService;
@@ -34,9 +37,11 @@ public class TourController {
     }
 
     @GetMapping("/tours")
-    public String findAll(Model model) {
+    public String findAll(@RequestParam(name = "page", defaultValue = "0") int page, Model model) {
         // The public catalogue contains only tours approved by an admin.
-        model.addAttribute("tours", tourService.findByStatus(TourStatusName.APPROVED));
+        PageResult<Tour> tourPage = tourService.findPageByStatus(TourStatusName.APPROVED, page, TOURS_PER_PAGE);
+        model.addAttribute("tours", tourPage.getContent());
+        model.addAttribute("page", tourPage);
         return "tours";
     }
 

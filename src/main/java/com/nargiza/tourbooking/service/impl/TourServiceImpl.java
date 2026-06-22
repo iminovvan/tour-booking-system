@@ -2,6 +2,7 @@ package com.nargiza.tourbooking.service.impl;
 
 import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.dao.TourStatusDao;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.exception.NotFoundException;
 import com.nargiza.tourbooking.exception.ValidationException;
 import com.nargiza.tourbooking.model.Tour;
@@ -48,6 +49,11 @@ public class TourServiceImpl implements TourService {
     @Override
     public List<Tour> findByStatus(TourStatusName status) {
         return tourDao.findByStatusName(status);
+    }
+
+    @Override
+    public PageResult<Tour> findPageByStatus(TourStatusName status, int page, int size) {
+        return tourDao.findPageByStatusName(status, page, size);
     }
 
     @Override

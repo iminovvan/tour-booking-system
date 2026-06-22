@@ -1,5 +1,6 @@
 package com.nargiza.tourbooking.service;
 
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.enums.TourStatusName;
 
@@ -16,6 +17,8 @@ public interface TourService {
     List<Tour> findByManager(Long managerId);
 
     List<Tour> findByStatus(TourStatusName status);
+
+    PageResult<Tour> findPageByStatus(TourStatusName status, int page, int size);
 
     Tour create(Tour tour);
 

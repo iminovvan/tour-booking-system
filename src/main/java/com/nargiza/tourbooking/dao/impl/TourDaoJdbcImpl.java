@@ -3,6 +3,7 @@ package com.nargiza.tourbooking.dao.impl;
 import com.nargiza.tourbooking.exception.DaoException;
 import com.nargiza.tourbooking.dao.TourDao;
 import com.nargiza.tourbooking.db.ConnectionPool;
+import com.nargiza.tourbooking.dto.PageResult;
 import com.nargiza.tourbooking.model.Location;
 import com.nargiza.tourbooking.model.Tour;
 import com.nargiza.tourbooking.model.TourStatus;
@@ -35,6 +36,12 @@ public class TourDaoJdbcImpl implements TourDao {
     private static final String FIND_BY_LOCATION_ID_SQL = BASE_SELECT + "WHERE t.location_id = ?";
     private static final String FIND_BY_MANAGER_ID_SQL = BASE_SELECT + "WHERE t.manager_id = ?";
     private static final String FIND_BY_STATUS_NAME_SQL = BASE_SELECT + "WHERE ts.name = ?";
+
+    // LIMIT selects one page; OFFSET skips tours from earlier pages.
+    private static final String FIND_PAGE_BY_STATUS_NAME_SQL = BASE_SELECT +
+            "WHERE ts.name = ? ORDER BY t.start_date NULLS LAST, t.id LIMIT ? OFFSET ?";
+    private static final String COUNT_BY_STATUS_NAME_SQL =
+            "SELECT COUNT(*) FROM tours t JOIN tour_statuses ts ON t.status_id = ts.id WHERE ts.name = ?";
 
     private static final String SAVE_SQL =
             "INSERT INTO tours (title, description, price, duration_days, available_seats, start_date, location_id, status_id, manager_id) " +
@@ -118,6 +125,53 @@ public class TourDaoJdbcImpl implements TourDao {
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    @Override
+    public PageResult<Tour> findPageByStatusName(TourStatusName statusName, int requestedPage, int requestedSize) {
+        int size = Math.max(1, requestedSize);
+        int page = Math.max(0, requestedPage);
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+            int totalTours = countToursByStatus(connection, statusName);
+            int totalPages = (int) Math.ceil((double) totalTours / size);
+
+            // A stale link such as ?page=9 should show the last page, not an empty page.
+            page = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
+
+            try (PreparedStatement ps = connection.prepareStatement(FIND_PAGE_BY_STATUS_NAME_SQL)) {
+                ps.setString(1, statusName.name());
+                ps.setInt(2, size);
+                ps.setInt(3, page * size);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<Tour> tours = new ArrayList<>();
+                    while (rs.next()) {
+                        tours.add(mapRow(rs));
+                    }
+                    return new PageResult<>(tours, page, totalPages);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find a page of tours by status: " + statusName, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private int countToursByStatus(Connection connection, TourStatusName statusName) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(COUNT_BY_STATUS_NAME_SQL)) {
+            ps.setString(1, statusName.name());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
             }
         }
     }
