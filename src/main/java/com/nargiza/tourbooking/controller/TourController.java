@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class TourController {
-    private static final int TOURS_PER_PAGE = 5;
+    private static final int TOURS_PER_PAGE = 6;
 
     private final TourService tourService;
     private final LocationService locationService;
@@ -101,9 +101,12 @@ public class TourController {
     }
 
     @GetMapping("/manager/tours")
-    public String findManagerTours(Authentication authentication, Model model) {
+    public String findManagerTours(@RequestParam(name = "page", defaultValue = "0") int page,
+                                   Authentication authentication, Model model) {
         User manager = currentUser(authentication);
-        model.addAttribute("tours", tourService.findByManager(manager.getId()));
+        PageResult<Tour> tourPage = tourService.findPageByManager(manager.getId(), page, TOURS_PER_PAGE);
+        model.addAttribute("tours", tourPage.getContent());
+        model.addAttribute("page", tourPage);
         return "manager-tours";
     }
 

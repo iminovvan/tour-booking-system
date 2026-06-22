@@ -15,5 +15,7 @@ public interface TourDao extends CrudDao<Tour, Long> {
 
     PageResult<Tour> findPageByStatusName(TourStatusName statusName, int page, int size);
 
+    PageResult<Tour> findPageByManagerId(Long managerId, int page, int size);
+
     void updateStatus(Long tourId, Long statusId);
 }

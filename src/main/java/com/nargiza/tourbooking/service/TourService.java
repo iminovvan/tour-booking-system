@@ -20,6 +20,8 @@ public interface TourService {
 
     PageResult<Tour> findPageByStatus(TourStatusName status, int page, int size);
 
+    PageResult<Tour> findPageByManager(Long managerId, int page, int size);
+
     Tour create(Tour tour);
 
     Tour update(Tour tour);
