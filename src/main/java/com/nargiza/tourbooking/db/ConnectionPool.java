@@ -19,10 +19,14 @@ public class ConnectionPool {
     private final DatabaseProperties databaseProperties;
 
     public ConnectionPool(ConnectionFactory connectionFactory, DatabaseProperties databaseProperties) {
+        // ArrayBlockingQueue is thread-safe and allows threads to wait when no connections are available.
         this.availableConnections = new ArrayBlockingQueue<>(databaseProperties.getPoolSize());
+        // ArrayList is sufficient because we only add connections and iterate over them.
         this.allConnections = new ArrayList<>();
         this.connectionFactory = connectionFactory;
         this.databaseProperties = databaseProperties;
+        // A Set guarantees that the same connection cannot appear twice.
+        // ConcurrentHashMap allows borrow and return connections simultaneously.
         this.borrowedConnections = ConcurrentHashMap.newKeySet();
         initializePool();
     }

@@ -23,6 +23,22 @@ public class DatabaseProperties {
         this.poolSize = poolSize;
     }
 
+    /**
+     * Loads database configuration properties from the application.properties file
+     * and creates a {@code DatabaseProperties} object containing the loaded values.
+     *
+     * <p>
+     * This method creates an empty {@link Properties} object which is filled with the key-value pairs
+     * from the application.properties file through the {@link InputStream}.
+     * It keeps database settings outside the code and allows the connection pool
+     * to initialize using external configuration.
+     * </p>
+     *
+     * @return a {@code DatabaseProperties} instance populated with database
+     * connection settings and connection pool size
+     * @throws IllegalStateException if the properties file cannot be found,
+     * cannot be read, or contains invalid configuration data
+     */
     public static DatabaseProperties load() {
         Properties properties = new Properties();
 

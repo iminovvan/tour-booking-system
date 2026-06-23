@@ -36,7 +36,7 @@ public class RootConfig {
         return new ConnectionFactory();
     }
 
-    @Bean(destroyMethod = "close")
+    @Bean(destroyMethod = "close") // Tells Spring to call ConnectionPool.close() when the application shuts down.
     public ConnectionPool connectionPool(ConnectionFactory connectionFactory, DatabaseProperties databaseProperties) {
         return new ConnectionPool(connectionFactory, databaseProperties);
     }
@@ -78,7 +78,6 @@ public class RootConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // Provide one password encoder for the authentication service.
         return new Sha256PasswordEncoder();
     }
 
