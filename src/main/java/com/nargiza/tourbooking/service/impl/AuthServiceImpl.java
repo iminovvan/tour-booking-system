@@ -32,6 +32,21 @@ public class AuthServiceImpl implements AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Registers a new user account from the data received in the registration request.
+     * <p>
+     * The method receives form data as a {@link RegisterRequest}, validates it,
+     * checks that email and phone number are not already used, assigns the default
+     * {@code USER} role, encodes the password, maps the request data into a
+     * {@link User} entity, saves it through the DAO layer, and returns the saved user.
+     * </p>
+     *
+     * @param request the registration data submitted by the user
+     * @return the saved user with generated database data, such as id
+     * @throws ValidationException if the request is invalid, or if email or phone number
+     *         is already registered
+     * @throws NotFoundException if the default user role cannot be found
+     */
     @Override
     public User register(RegisterRequest request) {
         validateRegistration(request);
@@ -66,6 +81,19 @@ public class AuthServiceImpl implements AuthService {
         return savedUser;
     }
 
+    /**
+     * Verifies user login credentials.
+     * <p>
+     * The method receives login data as a {@link LoginRequest}, finds the user
+     * by email, checks that the user is not blocked, compares the submitted password
+     * with the stored password hash, and returns the authenticated user.
+     * </p>
+     *
+     * @param request the login data submitted by the user
+     * @return the authenticated user
+     * @throws ValidationException if the user does not exist, is blocked, or the password
+     *         is incorrect
+     */
     @Override
     public User login(LoginRequest request) {
         User user = userDao.findByEmail(request.getEmail())

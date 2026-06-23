@@ -45,43 +45,27 @@ public class UserDaoJdbcImpl implements UserDao {
         this.connectionPool = connectionPool;
     }
 
-    private User mapRow(ResultSet rs) throws SQLException {
-        return new User(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name"), rs.getString("email"),
-                rs.getString("password_hash"), rs.getBoolean("is_blocked"), rs.getString("phone_number"),
-                new Role(rs.getLong("role_id"), RoleName.valueOf(rs.getString("role_name"))));
-    }
-
-    private Optional<User> findOneByString(String sql, String value, String fieldName) {
-        Connection connection = null;
-
-        try {
-            connection = connectionPool.getConnection();
-
-            try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setString(1, value);
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(mapRow(rs));
-                    }
-
-                    return Optional.empty();
-                }
-            }
-        } catch (SQLException e) {
-            throw new DaoException("Failed to find user by " + fieldName + ": " + value, e);
-        } finally {
-            if (connection != null) {
-                connectionPool.releaseConnection(connection);
-            }
-        }
-    }
-
+    /**
+     * Finds a user by email address.
+     *
+     * @param email email address to search for
+     * @return an {@link Optional} containing the found user, or an empty {@link Optional} if no user exists
+     * with the specified email
+     * @throws DaoException if a database access error occurs
+     */
     @Override
     public Optional<User> findByEmail(String email) {
         return findOneByString(FIND_BY_EMAIL_SQL, email, "email");
     }
 
+    /**
+     * Finds a user by phone number.
+     *
+     * @param phoneNumber phone number to search for
+     * @return an {@link Optional} containing the found user, or an empty {@link Optional} if no user exists
+     * with the specified phone number
+     * @throws DaoException if a database access error occurs
+     */
     @Override
     public Optional<User> findByPhoneNumber(String phoneNumber) {
         return findOneByString(FIND_BY_PHONE_SQL, phoneNumber, "phone number");
@@ -142,38 +126,6 @@ public class UserDaoJdbcImpl implements UserDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to find a page of users", e);
-        } finally {
-            if (connection != null) {
-                connectionPool.releaseConnection(connection);
-            }
-        }
-    }
-
-    private int countUsers(Connection connection) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement(COUNT_ALL_SQL);
-                ResultSet rs = ps.executeQuery()) {
-            rs.next();
-            return rs.getInt(1);
-        }
-    }
-
-    private void updateBlockStatus(String sql, Long id, String action) {
-        Connection connection = null;
-
-        try {
-            connection = connectionPool.getConnection();
-
-            try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                ps.setLong(1, id);
-
-                int affectedRows = ps.executeUpdate();
-
-                if (affectedRows == 0) {
-                    throw new DaoException("Failed to " + action + " user, no rows were affected: " + id);
-                }
-            }
-        } catch (SQLException e) {
-            throw new DaoException("Failed to " + action + " user by id: " + id, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
@@ -244,6 +196,18 @@ public class UserDaoJdbcImpl implements UserDao {
         }
     }
 
+    /**
+     * Saves a new user to the database using JDBC.
+     * <p>
+     * Obtains a connection from the {@link ConnectionPool}, prepare and executes the user INSERT statement,
+     * maps the generated identifier from the {@link ResultSet}, creates a new {@link User} instance
+     * containing the generated id and the persisted data, and releases the database connection back to the pool.
+     * </p>
+     *
+     * @param user user entity to persist
+     * @return the saved user containing the generated database identifier
+     * @throws DaoException if the user cannot be saved or a database access error occurs
+     */
     @Override
     public User save(User user) {
         Connection connection = null;
@@ -331,6 +295,70 @@ public class UserDaoJdbcImpl implements UserDao {
             }
         } catch (SQLException e) {
             throw new DaoException("Failed to delete user by id: " + id, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private User mapRow(ResultSet rs) throws SQLException {
+        return new User(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name"), rs.getString("email"),
+                rs.getString("password_hash"), rs.getBoolean("is_blocked"), rs.getString("phone_number"),
+                new Role(rs.getLong("role_id"), RoleName.valueOf(rs.getString("role_name"))));
+    }
+
+    private Optional<User> findOneByString(String sql, String value, String fieldName) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setString(1, value);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return Optional.of(mapRow(rs));
+                    }
+
+                    return Optional.empty();
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find user by " + fieldName + ": " + value, e);
+        } finally {
+            if (connection != null) {
+                connectionPool.releaseConnection(connection);
+            }
+        }
+    }
+
+    private int countUsers(Connection connection) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(COUNT_ALL_SQL);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
+    private void updateBlockStatus(String sql, Long id, String action) {
+        Connection connection = null;
+
+        try {
+            connection = connectionPool.getConnection();
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, id);
+
+                int affectedRows = ps.executeUpdate();
+
+                if (affectedRows == 0) {
+                    throw new DaoException("Failed to " + action + " user, no rows were affected: " + id);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Failed to " + action + " user by id: " + id, e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);

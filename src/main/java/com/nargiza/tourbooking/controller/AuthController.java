@@ -23,17 +23,54 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /**
+     * Handles GET /login requests to the login page.
+     * <p>
+     * Spring maps the incoming GET /login request to this method.
+     * This method returns login view name, which is then resolved and rendered for the user.
+     * </p>
+     *
+     * @return the login page view name
+     */
     @GetMapping("/login")
     public String showLoginPage() {
         return "login";
     }
 
+    /**
+     * Handles GET /register requests.
+     * <p>
+     * Spring maps the incoming GET /register request to this method.
+     * This method creates new empty {@link RegisterRequest} object and
+     * puts it into the page model under the "registration" name.
+     * Thymeleaf later uses this DTO to bind registration form fields before rendering the page for the user.
+     * </p>
+     *
+     * @param model used to pass data from the controller to the view
+     * @return the registration page view name
+     */
     @GetMapping("/register")
     public String showRegisterPage(Model model) {
         model.addAttribute("registration", new RegisterRequest());
         return "register";
     }
 
+    /**
+     * Handles POST /register requests.
+     * <p>
+     * Spring maps the incoming POST /register request to this method.
+     * Before invoking the method, Spring creates a {@link RegisterRequest}
+     * DTO, binds the submitted form data to it, validates it because of
+     * {@code @Valid}, and stores any validation errors in the {@link BindingResult}.
+     * <p>
+     * If validation errors are present, the registration page is rendered again.
+     * Otherwise, the registration request is passed to the Service layer to create a new user account.
+     * After successful registration, the user is redirected to the login page.
+     *
+     * @param request registration data submitted by the user
+     * @param bindingResult validation errors produced during DTO binding and validation
+     * @return the view name to render or redirect to
+     */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registration") RegisterRequest request,
             BindingResult bindingResult) {
