@@ -18,11 +18,9 @@ public class LocationDaoJdbcImpl implements LocationDao {
 
     private static final String FIND_BY_ID_SQL = "SELECT id, country, city FROM locations WHERE id = ?";
     private static final String FIND_ALL_SQL = "SELECT id, country, city FROM locations";
-    private static final String FIND_BY_COUNTRY_AND_CITY_SQL =
-            "SELECT id, country, city FROM locations WHERE country = ? AND city = ?";
+    private static final String FIND_BY_COUNTRY_AND_CITY_SQL = "SELECT id, country, city FROM locations WHERE country = ? AND city = ?";
     private static final String SAVE_SQL = "INSERT INTO locations(country, city) VALUES(?, ?) RETURNING id";
-    private static final String UPDATE_SQL =
-            "UPDATE locations SET country = ?, city = ? WHERE id = ? RETURNING id, country, city";
+    private static final String UPDATE_SQL = "UPDATE locations SET country = ?, city = ? WHERE id = ? RETURNING id, country, city";
 
     public LocationDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
@@ -99,7 +97,7 @@ public class LocationDaoJdbcImpl implements LocationDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<Location> locations = new ArrayList<>();
 
                 while (rs.next()) {

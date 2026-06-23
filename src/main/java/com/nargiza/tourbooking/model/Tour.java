@@ -24,7 +24,8 @@ public class Tour {
         this.id = id;
     }
 
-    public Tour(Long id, String title, String description, BigDecimal price, int durationDays, int availableSeats, Location location, TourStatus status) {
+    public Tour(Long id, String title, String description, BigDecimal price, int durationDays, int availableSeats,
+            Location location, TourStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -117,7 +118,8 @@ public class Tour {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Tour tour = (Tour) o;
         return Objects.equals(id, tour.id);
     }

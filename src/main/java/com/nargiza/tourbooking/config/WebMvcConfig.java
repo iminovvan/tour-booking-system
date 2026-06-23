@@ -60,10 +60,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Bean
     public SpringTemplateEngine templateEngine(SpringResourceTemplateResolver templateResolver) {
-        // Configure Thymeleaf to use the template resolver above.
         SpringTemplateEngine engine = new SpringTemplateEngine();
         engine.setTemplateResolver(templateResolver);
-        // Enable Thymeleaf attributes such as sec:authorize for role-based UI elements.
         engine.addDialect(new SpringSecurityDialect());
 
         return engine;
@@ -71,7 +69,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Bean
     public ThymeleafViewResolver viewResolver(SpringTemplateEngine templateEngine) {
-        // Convert the view name returned by a controller into an HTML page.
         ThymeleafViewResolver resolver = new ThymeleafViewResolver();
         resolver.setTemplateEngine(templateEngine);
         resolver.setCharacterEncoding("UTF-8");
@@ -81,9 +78,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Make files in src/main/webapp/resources available at /resources/**.
-        registry.addResourceHandler("/resources/**")
-                .addResourceLocations("/resources/");
+        registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
     }
 
     @Override

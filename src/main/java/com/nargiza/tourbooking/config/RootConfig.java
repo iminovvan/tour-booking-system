@@ -28,20 +28,16 @@ public class RootConfig {
 
     @Bean
     public DatabaseProperties databaseProperties() {
-        // Load the database settings from the application.properties.
         return DatabaseProperties.load();
     }
 
     @Bean
     public ConnectionFactory connectionFactory() {
-        // Create connections to the PostgreSQL db.
         return new ConnectionFactory();
     }
 
-    @Bean(destroyMethod = "close") // When this bean is destroyed, call its close() method.
-    public ConnectionPool connectionPool(ConnectionFactory connectionFactory,
-                                         DatabaseProperties databaseProperties) {
-        // Create one shared pool and close its connections when the app stops.
+    @Bean(destroyMethod = "close")
+    public ConnectionPool connectionPool(ConnectionFactory connectionFactory, DatabaseProperties databaseProperties) {
         return new ConnectionPool(connectionFactory, databaseProperties);
     }
 

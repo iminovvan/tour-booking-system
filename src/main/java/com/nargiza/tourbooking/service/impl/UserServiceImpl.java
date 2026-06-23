@@ -47,8 +47,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void block(Long id) {
-        User user = findById(id)
-                .orElseThrow(() -> new NotFoundException("User with id: " + id + " not found."));
+        User user = findById(id).orElseThrow(() -> new NotFoundException("User with id: " + id + " not found."));
 
         user.setBlocked(true);
         userDao.update(user);
@@ -57,8 +56,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void unblock(Long id) {
-        User user = findById(id)
-                .orElseThrow(() -> new NotFoundException("User with id: " + id + " not found."));
+        User user = findById(id).orElseThrow(() -> new NotFoundException("User with id: " + id + " not found."));
 
         user.setBlocked(false);
         userDao.update(user);

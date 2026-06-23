@@ -723,3 +723,49 @@ Caused by: org.attoparser.ParseException: (Line = 4, Column = 116) Malformed mar
 2026-06-22 18:30:17 WARN  [http-nio-8080-exec-10] c.n.t.config.SecurityConfig - Login rejected for submitted email: user@example
 2026-06-22 18:31:15 INFO  [http-nio-8080-exec-1] c.n.t.service.impl.AuthServiceImpl - User registered: userId=6, role=USER
 2026-06-22 18:37:23 WARN  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-06-22 18:58:32 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 18:58:32 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour approved: tourId=1
+2026-06-22 18:58:32 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour created: tourId=1, managerId=10
+2026-06-22 18:58:32 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour rejected: tourId=1
+2026-06-22 18:58:32 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking confirmed: bookingId=1, tourId=2
+2026-06-22 18:58:32 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking cancelled: bookingId=1
+2026-06-22 18:58:32 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking created: bookingId=1, tourId=2, userId=10, seats=2
+2026-06-22 18:59:09 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 18:59:16 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking confirmed: bookingId=1, tourId=2
+2026-06-22 18:59:16 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking cancelled: bookingId=1
+2026-06-22 18:59:16 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking created: bookingId=1, tourId=2, userId=10, seats=2
+2026-06-22 18:59:21 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour approved: tourId=1
+2026-06-22 18:59:21 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour created: tourId=1, managerId=10
+2026-06-22 18:59:21 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour rejected: tourId=1
+2026-06-22 19:01:20 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: email is already registered
+2026-06-22 19:01:20 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 19:01:20 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:01:20 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:01:20 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: phone number is already registered
+2026-06-22 19:02:07 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: email is already registered
+2026-06-22 19:02:07 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 19:02:07 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:02:07 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:02:07 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: phone number is already registered
+2026-06-22 19:05:08 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: email is already registered
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:05:08 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: phone number is already registered
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour approved: tourId=1
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour created: tourId=1, managerId=10
+2026-06-22 19:05:08 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour rejected: tourId=1
+2026-06-22 19:05:08 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking confirmed: bookingId=1, tourId=2
+2026-06-22 19:05:08 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking cancelled: bookingId=1
+2026-06-22 19:05:08 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking created: bookingId=1, tourId=2, userId=10, seats=2
+2026-06-22 19:09:48 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: email is already registered
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User credentials verified: userId=10
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.AuthServiceImpl - User registered: userId=10, role=USER
+2026-06-22 19:09:48 WARN  [main] c.n.t.service.impl.AuthServiceImpl - Registration rejected: phone number is already registered
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour approved: tourId=1
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour created: tourId=1, managerId=10
+2026-06-22 19:09:48 INFO  [main] c.n.t.service.impl.TourServiceImpl - Tour rejected: tourId=1
+2026-06-22 19:09:48 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking confirmed: bookingId=1, tourId=2
+2026-06-22 19:09:48 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking cancelled: bookingId=1
+2026-06-22 19:09:48 INFO  [main] c.n.t.s.impl.BookingServiceImpl - Booking created: bookingId=1, tourId=2, userId=10, seats=2

@@ -1,7 +1,5 @@
 package com.nargiza.tourbooking.model.enums;
 
 public enum RoleName {
-    USER,
-    MANAGER,
-    ADMIN
+    USER, MANAGER, ADMIN
 }

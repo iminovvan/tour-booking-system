@@ -17,22 +17,16 @@ import java.util.Optional;
 public class TourStatusDaoJdbcImpl implements TourStatusDao {
     private final ConnectionPool connectionPool;
 
-    private static final String FIND_BY_ID_SQL =
-            "SELECT id, name FROM tour_statuses WHERE id = ?";
-    private static final String FIND_BY_NAME_SQL =
-            "SELECT id, name FROM tour_statuses WHERE name = ?";
-    private static final String FIND_ALL_SQL =
-            "SELECT id, name FROM tour_statuses";
+    private static final String FIND_BY_ID_SQL = "SELECT id, name FROM tour_statuses WHERE id = ?";
+    private static final String FIND_BY_NAME_SQL = "SELECT id, name FROM tour_statuses WHERE name = ?";
+    private static final String FIND_ALL_SQL = "SELECT id, name FROM tour_statuses";
 
     public TourStatusDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
     }
 
     private TourStatus mapRow(ResultSet rs) throws SQLException {
-        return new TourStatus(
-                rs.getLong("id"),
-                TourStatusName.valueOf(rs.getString("name"))
-        );
+        return new TourStatus(rs.getLong("id"), TourStatusName.valueOf(rs.getString("name")));
     }
 
     @Override
@@ -97,7 +91,7 @@ public class TourStatusDaoJdbcImpl implements TourStatusDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<TourStatus> statuses = new ArrayList<>();
 
                 while (rs.next()) {

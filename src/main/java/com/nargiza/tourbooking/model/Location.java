@@ -47,16 +47,13 @@ public class Location {
 
     @Override
     public String toString() {
-        return "Location{" +
-                "id=" + id +
-                ", country='" + country + '\'' +
-                ", city='" + city + '\'' +
-                '}';
+        return "Location{" + "id=" + id + ", country='" + country + '\'' + ", city='" + city + '\'' + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Location location = (Location) o;
         return Objects.equals(id, location.id);
     }

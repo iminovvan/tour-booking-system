@@ -39,15 +39,13 @@ public class BookingStatus {
 
     @Override
     public String toString() {
-        return "BookingStatus{" +
-                "id=" + id +
-                ", name=" + name +
-                '}';
+        return "BookingStatus{" + "id=" + id + ", name=" + name + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         BookingStatus that = (BookingStatus) o;
         return Objects.equals(id, that.id);
     }

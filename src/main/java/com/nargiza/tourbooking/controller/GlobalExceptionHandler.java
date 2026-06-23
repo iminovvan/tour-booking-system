@@ -44,14 +44,15 @@ public class GlobalExceptionHandler {
         return errorPage(model, "400", exception.getMessage());
     }
 
-    @ExceptionHandler({BindException.class, MethodArgumentNotValidException.class, MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({ BindException.class, MethodArgumentNotValidException.class,
+            MethodArgumentTypeMismatchException.class })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String handleInvalidRequest(Exception exception, Model model) {
         logger.warn("Request could not be read: {}", exception.getMessage());
         return errorPage(model, "400", "Please check the submitted information and try again.");
     }
 
-    @ExceptionHandler({AccessDeniedException.class, org.springframework.security.access.AccessDeniedException.class})
+    @ExceptionHandler({ AccessDeniedException.class, org.springframework.security.access.AccessDeniedException.class })
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public String handleAccessDenied(Exception exception, Model model) {
         logger.warn("Access denied: {}", exception.getMessage());
@@ -65,7 +66,7 @@ public class GlobalExceptionHandler {
         return errorPage(model, "401", "Please log in and try again.");
     }
 
-    @ExceptionHandler({DaoException.class, ConnectionPoolException.class, ServiceException.class})
+    @ExceptionHandler({ DaoException.class, ConnectionPoolException.class, ServiceException.class })
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public String handleApplicationFailure(RuntimeException exception, Model model) {
         logger.error("Application failure", exception);

@@ -37,7 +37,7 @@ public class BookingController {
 
     @PostMapping("/bookings")
     public String create(@Valid @ModelAttribute("booking") BookingCreateRequest request, BindingResult bindingResult,
-                         Authentication authentication, Model model) {
+            Authentication authentication, Model model) {
         if (bindingResult.hasErrors()) {
             Tour tour = request.getTourId() == null ? null : bookingTour(request.getTourId());
 
@@ -64,7 +64,7 @@ public class BookingController {
 
     @GetMapping("/bookings")
     public String findMyBookings(@RequestParam(name = "page", defaultValue = "0") int page,
-                                 Authentication authentication, Model model) {
+            Authentication authentication, Model model) {
         User user = currentUser(authentication);
         PageResult<Booking> bookingPage = bookingService.findPageByUserId(user.getId(), page, BOOKINGS_PER_PAGE);
         model.addAttribute("bookings", bookingPage.getContent());
@@ -75,8 +75,7 @@ public class BookingController {
     @PostMapping("/bookings/{id}/cancel")
     public String cancel(@PathVariable("id") Long id, Authentication authentication) {
         User user = currentUser(authentication);
-        Booking booking = bookingService.findById(id)
-                .orElseThrow(() -> new NotFoundException("Booking not found."));
+        Booking booking = bookingService.findById(id).orElseThrow(() -> new NotFoundException("Booking not found."));
 
         if (!booking.getUser().getId().equals(user.getId())) {
             throw new AccessDeniedException("You cannot cancel this booking.");
@@ -88,7 +87,7 @@ public class BookingController {
 
     @GetMapping("/manager/bookings")
     public String findManagerBookings(@RequestParam(name = "page", defaultValue = "0") int page,
-                                      Authentication authentication, Model model) {
+            Authentication authentication, Model model) {
         User manager = currentUser(authentication);
         PageResult<Booking> bookingPage = bookingService.findPageByManagerId(manager.getId(), page, BOOKINGS_PER_PAGE);
         model.addAttribute("bookings", bookingPage.getContent());
@@ -99,8 +98,7 @@ public class BookingController {
     @PostMapping("/bookings/{id}/confirm")
     public String confirm(@PathVariable("id") Long id, Authentication authentication) {
         User manager = currentUser(authentication);
-        Booking booking = bookingService.findById(id)
-                .orElseThrow(() -> new NotFoundException("Booking not found."));
+        Booking booking = bookingService.findById(id).orElseThrow(() -> new NotFoundException("Booking not found."));
 
         if (!booking.getTour().getManager().getId().equals(manager.getId())) {
             throw new AccessDeniedException("You cannot confirm this booking.");
@@ -116,7 +114,6 @@ public class BookingController {
     }
 
     private Tour bookingTour(Long tourId) {
-        return tourService.findById(tourId)
-                .orElse(null);
+        return tourService.findById(tourId).orElse(null);
     }
 }

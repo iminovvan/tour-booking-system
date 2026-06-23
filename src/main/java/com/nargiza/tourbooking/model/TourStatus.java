@@ -39,15 +39,13 @@ public class TourStatus {
 
     @Override
     public String toString() {
-        return "TourStatus{" +
-                "id=" + id +
-                ", name=" + name +
-                '}';
+        return "TourStatus{" + "id=" + id + ", name=" + name + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         TourStatus that = (TourStatus) o;
         return Objects.equals(id, that.id);
     }

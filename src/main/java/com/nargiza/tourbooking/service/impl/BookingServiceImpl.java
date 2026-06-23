@@ -95,17 +95,15 @@ public class BookingServiceImpl implements BookingService {
             throw new ValidationException("Not enough available seats.");
         }
 
-        BookingStatus pendingStatus = bookingStatusDao.findByName(BookingStatusName.PENDING)
-                .orElseThrow(() -> new NotFoundException("Booking status with name: " + BookingStatusName.PENDING + " not found."));
+        BookingStatus pendingStatus = bookingStatusDao.findByName(BookingStatusName.PENDING).orElseThrow(
+                () -> new NotFoundException("Booking status with name: " + BookingStatusName.PENDING + " not found."));
 
-        // Use the database tour and calculate the price on the server.
         booking.setTour(tour);
         booking.setTotalPrice(tour.getPrice().multiply(java.math.BigDecimal.valueOf(booking.getBookedSeats())));
         booking.setStatus(pendingStatus);
 
         Booking savedBooking = bookingDao.save(booking);
-        logger.info("Booking created: bookingId={}, tourId={}, userId={}, seats={}",
-                savedBooking.getId(), tour.getId(),
+        logger.info("Booking created: bookingId={}, tourId={}, userId={}, seats={}", savedBooking.getId(), tour.getId(),
                 booking.getUser() == null ? null : booking.getUser().getId(), booking.getBookedSeats());
         return savedBooking;
     }
@@ -120,13 +118,11 @@ public class BookingServiceImpl implements BookingService {
     public void confirm(Long id) {
         Booking booking = findPendingBooking(id);
         BookingStatus confirmedStatus = bookingStatusDao.findByName(BookingStatusName.CONFIRMED)
-                .orElseThrow(() -> new NotFoundException("Booking status with name: " + BookingStatusName.CONFIRMED + " not found."));
+                .orElseThrow(() -> new NotFoundException(
+                        "Booking status with name: " + BookingStatusName.CONFIRMED + " not found."));
 
-        boolean confirmed = bookingDao.confirmWithSeatReservation(
-                booking.getId(),
-                booking.getStatus().getId(),
-                confirmedStatus.getId()
-        );
+        boolean confirmed = bookingDao.confirmWithSeatReservation(booking.getId(), booking.getStatus().getId(),
+                confirmedStatus.getId());
 
         if (!confirmed) {
             throw new ValidationException("Not enough available seats to confirm this booking.");
@@ -138,8 +134,8 @@ public class BookingServiceImpl implements BookingService {
     private void updateStatus(Long id, BookingStatusName bookingStatusName) {
         Booking booking = findPendingBooking(id);
 
-        BookingStatus bookingStatus = bookingStatusDao.findByName(bookingStatusName)
-                .orElseThrow(() -> new NotFoundException("Booking status with name: " + bookingStatusName + " not found."));
+        BookingStatus bookingStatus = bookingStatusDao.findByName(bookingStatusName).orElseThrow(
+                () -> new NotFoundException("Booking status with name: " + bookingStatusName + " not found."));
 
         bookingDao.updateStatus(booking.getId(), bookingStatus.getId());
     }

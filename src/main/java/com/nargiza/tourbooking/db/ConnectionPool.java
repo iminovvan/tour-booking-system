@@ -18,7 +18,6 @@ public class ConnectionPool {
     private final ConnectionFactory connectionFactory;
     private final DatabaseProperties databaseProperties;
 
-
     public ConnectionPool(ConnectionFactory connectionFactory, DatabaseProperties databaseProperties) {
         this.availableConnections = new ArrayBlockingQueue<>(databaseProperties.getPoolSize());
         this.allConnections = new ArrayList<>();
@@ -29,7 +28,7 @@ public class ConnectionPool {
     }
 
     private void initializePool() {
-        for(int i = 0; i < databaseProperties.getPoolSize(); i++) {
+        for (int i = 0; i < databaseProperties.getPoolSize(); i++) {
             Connection connection = connectionFactory.createConnection(databaseProperties);
             availableConnections.add(connection);
             allConnections.add(connection);
@@ -52,7 +51,7 @@ public class ConnectionPool {
             throw new ConnectionPoolException("Connection must not be null");
         }
 
-        if(!allConnections.contains(connection)) {
+        if (!allConnections.contains(connection)) {
             throw new ConnectionPoolException("Connection does not belong to this pool");
         }
 
@@ -73,7 +72,7 @@ public class ConnectionPool {
             try {
                 connection.close();
             } catch (SQLException e) {
-                 throw new ConnectionPoolException("Failed to close the connection", e);
+                throw new ConnectionPoolException("Failed to close the connection", e);
             }
         }
     }

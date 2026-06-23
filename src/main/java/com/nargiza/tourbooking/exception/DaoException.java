@@ -2,11 +2,11 @@ package com.nargiza.tourbooking.exception;
 
 public class DaoException extends RuntimeException {
 
-    public DaoException (String message, Throwable cause) {
+    public DaoException(String message, Throwable cause) {
         super(message, cause);
     }
 
-    public DaoException (String message) {
+    public DaoException(String message) {
         super(message);
     }
 }

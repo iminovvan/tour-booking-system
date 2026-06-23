@@ -1,7 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
-<form th:fragment="switcher" method="get" class="d-flex gap-1 ms-2" aria-label="Language selector">
-    <button class="btn btn-sm btn-outline-light" type="submit" name="lang" value="en" th:classappend="${#locale.language == 'en'} ? ' active'">EN</button>
-    <button class="btn btn-sm btn-outline-light" type="submit" name="lang" value="ru" th:classappend="${#locale.language == 'ru'} ? ' active'">RU</button>
-</form>
-</body></html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <form th:fragment="switcher" method="get" class="d-flex gap-1 ms-2" aria-label="Language selector">
+            <button
+                class="btn btn-sm btn-outline-light"
+                type="submit"
+                name="lang"
+                value="en"
+                th:classappend="${#locale.language == 'en'} ? ' active'"
+            >
+                EN
+            </button>
+            <button
+                class="btn btn-sm btn-outline-light"
+                type="submit"
+                name="lang"
+                value="ru"
+                th:classappend="${#locale.language == 'ru'} ? ' active'"
+            >
+                RU
+            </button>
+        </form>
+    </body>
+</html>

@@ -113,13 +113,12 @@ public class TourServiceImpl implements TourService {
         tourDao.updateStatus(tour.getId(), tourStatus.getId());
     }
 
-    // This protects the business layer even when TourService is called without the web form.
     private void validateForCreation(Tour tour) {
         if (tour == null) {
             throw new ValidationException("Tour is required.");
         }
-        if (tour.getTitle() == null || tour.getTitle().isBlank()
-                || tour.getTitle().trim().length() < 3 || tour.getTitle().trim().length() > 100) {
+        if (tour.getTitle() == null || tour.getTitle().isBlank() || tour.getTitle().trim().length() < 3
+                || tour.getTitle().trim().length() > 100) {
             throw new ValidationException("Tour title must contain from 3 to 100 characters.");
         }
         if (tour.getDescription() == null || tour.getDescription().isBlank()

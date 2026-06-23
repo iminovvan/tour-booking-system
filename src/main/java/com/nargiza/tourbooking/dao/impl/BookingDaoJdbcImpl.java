@@ -20,53 +20,39 @@ import java.util.Optional;
 public class BookingDaoJdbcImpl implements BookingDao {
     private final ConnectionPool connectionPool;
 
-    private static final String BASE_SELECT =
-            "SELECT b.id, b.booked_seats, b.total_price, b.created_at, " +
-                    "u.id AS user_id, u.first_name AS user_first_name, u.email AS user_email, " +
-                    "t.id AS tour_id, t.title AS tour_title, t.manager_id, " +
-                    "bs.id AS status_id, bs.name AS status_name " +
-                    "FROM bookings b " +
-                    "JOIN users u ON b.user_id = u.id " +
-                    "JOIN tours t ON b.tour_id = t.id " +
-                    "JOIN booking_statuses bs ON b.status_id = bs.id ";
+    private static final String BASE_SELECT = "SELECT b.id, b.booked_seats, b.total_price, b.created_at, "
+            + "u.id AS user_id, u.first_name AS user_first_name, u.email AS user_email, "
+            + "t.id AS tour_id, t.title AS tour_title, t.manager_id, " + "bs.id AS status_id, bs.name AS status_name "
+            + "FROM bookings b " + "JOIN users u ON b.user_id = u.id " + "JOIN tours t ON b.tour_id = t.id "
+            + "JOIN booking_statuses bs ON b.status_id = bs.id ";
 
     private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE b.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
 
-    private static final String SAVE_SQL =
-            "INSERT INTO bookings (user_id, tour_id, status_id, booked_seats, total_price) " +
-                    "VALUES (?, ?, ?, ?, ?) RETURNING id, created_at";
+    private static final String SAVE_SQL = "INSERT INTO bookings (user_id, tour_id, status_id, booked_seats, total_price) "
+            + "VALUES (?, ?, ?, ?, ?) RETURNING id, created_at";
 
-    private static final String UPDATE_SQL =
-            "UPDATE bookings SET user_id = ?, tour_id = ?, status_id = ?, booked_seats = ?, total_price = ? " +
-                    "WHERE id = ?";
+    private static final String UPDATE_SQL = "UPDATE bookings SET user_id = ?, tour_id = ?, status_id = ?, booked_seats = ?, total_price = ? "
+            + "WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM bookings WHERE id = ?";
     private static final String FIND_BY_USER_ID_SQL = BASE_SELECT + "WHERE b.user_id = ?";
     private static final String FIND_BY_TOUR_ID_SQL = BASE_SELECT + "WHERE b.tour_id = ?";
     private static final String FIND_BY_MANAGER_ID_SQL = BASE_SELECT + "WHERE t.manager_id = ?";
-    private static final String FIND_PAGE_BY_MANAGER_ID_SQL = BASE_SELECT +
-            "WHERE t.manager_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?";
-    private static final String COUNT_BY_MANAGER_ID_SQL =
-            "SELECT COUNT(*) FROM bookings b JOIN tours t ON b.tour_id = t.id WHERE t.manager_id = ?";
-    private static final String FIND_PAGE_BY_USER_ID_SQL = BASE_SELECT +
-            "WHERE b.user_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?";
+    private static final String FIND_PAGE_BY_MANAGER_ID_SQL = BASE_SELECT
+            + "WHERE t.manager_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?";
+    private static final String COUNT_BY_MANAGER_ID_SQL = "SELECT COUNT(*) FROM bookings b JOIN tours t ON b.tour_id = t.id WHERE t.manager_id = ?";
+    private static final String FIND_PAGE_BY_USER_ID_SQL = BASE_SELECT
+            + "WHERE b.user_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT ? OFFSET ?";
     private static final String COUNT_BY_USER_ID_SQL = "SELECT COUNT(*) FROM bookings WHERE user_id = ?";
-    private static final String UPDATE_STATUS_SQL =
-            "UPDATE bookings SET status_id = ? WHERE id = ?";
+    private static final String UPDATE_STATUS_SQL = "UPDATE bookings SET status_id = ? WHERE id = ?";
 
-    private static final String CONFIRM_WITH_SEAT_RESERVATION_SQL =
-            "WITH pending_booking AS (" +
-                    "SELECT tour_id, booked_seats FROM bookings WHERE id = ? AND status_id = ?" +
-                    "), reserved_tour AS (" +
-                    "UPDATE tours SET available_seats = tours.available_seats - pending_booking.booked_seats " +
-                    "FROM pending_booking " +
-                    "WHERE tours.id = pending_booking.tour_id " +
-                    "AND tours.available_seats >= pending_booking.booked_seats " +
-                    "RETURNING tours.id" +
-                    ") " +
-                    "UPDATE bookings SET status_id = ? " +
-                    "WHERE id = ? AND EXISTS (SELECT 1 FROM reserved_tour)";
+    private static final String CONFIRM_WITH_SEAT_RESERVATION_SQL = "WITH pending_booking AS ("
+            + "SELECT tour_id, booked_seats FROM bookings WHERE id = ? AND status_id = ?" + "), reserved_tour AS ("
+            + "UPDATE tours SET available_seats = tours.available_seats - pending_booking.booked_seats "
+            + "FROM pending_booking " + "WHERE tours.id = pending_booking.tour_id "
+            + "AND tours.available_seats >= pending_booking.booked_seats " + "RETURNING tours.id" + ") "
+            + "UPDATE bookings SET status_id = ? " + "WHERE id = ? AND EXISTS (SELECT 1 FROM reserved_tour)";
 
     public BookingDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
@@ -94,15 +80,7 @@ public class BookingDaoJdbcImpl implements BookingDao {
         user.setFirstName(userFirstName);
         user.setEmail(userEmail);
 
-        return new Booking(
-                id,
-                user,
-                tour,
-                new BookingStatus(statusId, statusName),
-                bookedSeats,
-                totalPrice,
-                createdAt
-        );
+        return new Booking(id, user, tour, new BookingStatus(statusId, statusName), bookedSeats, totalPrice, createdAt);
     }
 
     @Override
@@ -317,7 +295,7 @@ public class BookingDaoJdbcImpl implements BookingDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<Booking> bookings = new ArrayList<>();
 
                 while (rs.next()) {
@@ -327,8 +305,7 @@ public class BookingDaoJdbcImpl implements BookingDao {
                 return bookings;
             }
         } catch (SQLException e) {
-            throw new DaoException(
-                    "Failed to find all bookings", e);
+            throw new DaoException("Failed to find all bookings", e);
         } finally {
             if (connection != null) {
                 connectionPool.releaseConnection(connection);
@@ -355,15 +332,8 @@ public class BookingDaoJdbcImpl implements BookingDao {
                         Long generatedId = rs.getLong("id");
                         LocalDateTime createdAt = rs.getObject("created_at", LocalDateTime.class);
 
-                        return new Booking(
-                                generatedId,
-                                booking.getUser(),
-                                booking.getTour(),
-                                booking.getStatus(),
-                                booking.getBookedSeats(),
-                                booking.getTotalPrice(),
-                                createdAt
-                        );
+                        return new Booking(generatedId, booking.getUser(), booking.getTour(), booking.getStatus(),
+                                booking.getBookedSeats(), booking.getTotalPrice(), createdAt);
                     }
 
                     throw new DaoException("Failed to save booking, no id was generated");

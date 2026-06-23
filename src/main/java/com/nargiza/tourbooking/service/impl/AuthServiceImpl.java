@@ -22,7 +22,6 @@ public class AuthServiceImpl implements AuthService {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9]{10,15}$");
 
-
     private final UserDao userDao;
     private final RoleDao roleDao;
     private final PasswordEncoder passwordEncoder;
@@ -47,11 +46,9 @@ public class AuthServiceImpl implements AuthService {
             throw new ValidationException("User with such phone number already exists");
         }
 
-        // Public registration always creates a regular user account.
         RoleName roleName = RoleName.USER;
 
-        Role role = roleDao.findByName(roleName)
-                .orElseThrow(() -> new NotFoundException("Role not found"));
+        Role role = roleDao.findByName(roleName).orElseThrow(() -> new NotFoundException("Role not found"));
 
         String hashedPassword = passwordEncoder.encode(request.getPassword());
 
@@ -86,7 +83,6 @@ public class AuthServiceImpl implements AuthService {
         return user;
     }
 
-    // The service repeats key rules so registration is safe even without the web form.
     private void validateRegistration(RegisterRequest request) {
         if (request == null) {
             throw new ValidationException("Registration data is required.");
@@ -97,7 +93,8 @@ public class AuthServiceImpl implements AuthService {
         if (!hasLength(request.getLastName(), 2, 50)) {
             throw new ValidationException("Last name must contain from 2 to 50 characters.");
         }
-        if (request.getEmail() == null || request.getEmail().length() > 100 || !EMAIL_PATTERN.matcher(request.getEmail()).matches()) {
+        if (request.getEmail() == null || request.getEmail().length() > 100
+                || !EMAIL_PATTERN.matcher(request.getEmail()).matches()) {
             throw new ValidationException("Enter a valid email address.");
         }
         if (request.getPassword() == null || request.getPassword().length() < 8 || request.getPassword().length() > 72

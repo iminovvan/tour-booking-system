@@ -21,7 +21,7 @@ public class ConnectionPoolIntegrationTest {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement("SELECT 1");
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
 
                 rs.next();
                 int result = rs.getInt(1);

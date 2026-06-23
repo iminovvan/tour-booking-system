@@ -38,15 +38,13 @@ public class Role {
 
     @Override
     public String toString() {
-        return "Role{" +
-                "id=" + id +
-                ", name=" + name +
-                '}';
+        return "Role{" + "id=" + id + ", name=" + name + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Role role = (Role) o;
         return Objects.equals(id, role.id);
     }

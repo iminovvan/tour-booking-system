@@ -19,11 +19,9 @@ import java.util.Optional;
 public class UserDaoJdbcImpl implements UserDao {
     private final ConnectionPool connectionPool;
 
-    private static final String BASE_SELECT =
-            "SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, " +
-                    "u.phone_number, u.is_blocked, r.id AS role_id, r.name AS role_name " +
-                    "FROM users u " +
-                    "JOIN roles r ON u.role_id = r.id ";
+    private static final String BASE_SELECT = "SELECT u.id, u.first_name, u.last_name, u.email, u.password_hash, "
+            + "u.phone_number, u.is_blocked, r.id AS role_id, r.name AS role_name " + "FROM users u "
+            + "JOIN roles r ON u.role_id = r.id ";
 
     private static final String FIND_BY_ID_SQL = BASE_SELECT + "WHERE u.id = ?";
     private static final String FIND_ALL_SQL = BASE_SELECT;
@@ -33,13 +31,11 @@ public class UserDaoJdbcImpl implements UserDao {
     private static final String FIND_PAGE_SQL = BASE_SELECT + "ORDER BY u.id LIMIT ? OFFSET ?";
     private static final String COUNT_ALL_SQL = "SELECT COUNT(*) FROM users";
 
-    private static final String SAVE_SQL =
-            "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+    private static final String SAVE_SQL = "INSERT INTO users (first_name, last_name, email, password_hash, phone_number, is_blocked, role_id) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
-    private static final String UPDATE_SQL =
-            "UPDATE users SET first_name = ?, last_name = ?, email = ?, password_hash = ?, " +
-                    "phone_number = ?, is_blocked = ?, role_id = ? WHERE id = ?";
+    private static final String UPDATE_SQL = "UPDATE users SET first_name = ?, last_name = ?, email = ?, password_hash = ?, "
+            + "phone_number = ?, is_blocked = ?, role_id = ? WHERE id = ?";
 
     private static final String DELETE_BY_ID_SQL = "DELETE FROM users WHERE id = ?";
     private static final String BLOCK_BY_ID_SQL = "UPDATE users SET is_blocked = true WHERE id = ?";
@@ -50,19 +46,9 @@ public class UserDaoJdbcImpl implements UserDao {
     }
 
     private User mapRow(ResultSet rs) throws SQLException {
-        return new User(
-                rs.getLong("id"),
-                rs.getString("first_name"),
-                rs.getString("last_name"),
-                rs.getString("email"),
-                rs.getString("password_hash"),
-                rs.getBoolean("is_blocked"),
-                rs.getString("phone_number"),
-                new Role(
-                        rs.getLong("role_id"),
-                        RoleName.valueOf(rs.getString("role_name"))
-                )
-        );
+        return new User(rs.getLong("id"), rs.getString("first_name"), rs.getString("last_name"), rs.getString("email"),
+                rs.getString("password_hash"), rs.getBoolean("is_blocked"), rs.getString("phone_number"),
+                new Role(rs.getLong("role_id"), RoleName.valueOf(rs.getString("role_name"))));
     }
 
     private Optional<User> findOneByString(String sql, String value, String fieldName) {
@@ -90,7 +76,6 @@ public class UserDaoJdbcImpl implements UserDao {
             }
         }
     }
-
 
     @Override
     public Optional<User> findByEmail(String email) {
@@ -166,7 +151,7 @@ public class UserDaoJdbcImpl implements UserDao {
 
     private int countUsers(Connection connection) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(COUNT_ALL_SQL);
-             ResultSet rs = ps.executeQuery()) {
+                ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
         }
@@ -241,7 +226,7 @@ public class UserDaoJdbcImpl implements UserDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<User> users = new ArrayList<>();
 
                 while (rs.next()) {
@@ -277,16 +262,8 @@ public class UserDaoJdbcImpl implements UserDao {
 
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        return new User(
-                                rs.getLong("id"),
-                                user.getFirstName(),
-                                user.getLastName(),
-                                user.getEmail(),
-                                user.getPasswordHash(),
-                                user.isBlocked(),
-                                user.getPhoneNumber(),
-                                user.getRole()
-                        );
+                        return new User(rs.getLong("id"), user.getFirstName(), user.getLastName(), user.getEmail(),
+                                user.getPasswordHash(), user.isBlocked(), user.getPhoneNumber(), user.getRole());
                     }
 
                     throw new DaoException("Failed to save user, no id was generated");

@@ -184,8 +184,7 @@ public class BookingServiceImplTest {
         // Arrange: mock a PENDING status and DAO behavior.
         BookingStatus pendingStatus = new BookingStatus(PENDING_STATUS_ID, BookingStatusName.PENDING);
         Mockito.when(tourDao.findById(TOUR_ID)).thenReturn(Optional.of(testTour));
-        Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING))
-                .thenReturn(Optional.of(pendingStatus));
+        Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING)).thenReturn(Optional.of(pendingStatus));
         Mockito.when(bookingDao.save(Mockito.any(Booking.class))).thenReturn(testBooking);
 
         // Act: create the booking.
@@ -213,18 +212,14 @@ public class BookingServiceImplTest {
     void createShouldThrowExceptionWhenBookingStatusNotFound() {
         // Arrange: mock a missing PENDING booking status.
         Mockito.when(tourDao.findById(TOUR_ID)).thenReturn(Optional.of(testTour));
-        Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING))
-                .thenReturn(Optional.empty());
+        Mockito.when(bookingStatusDao.findByName(BookingStatusName.PENDING)).thenReturn(Optional.empty());
 
         // Act: attempt to create a booking.
         NotFoundException exception = Assertions.assertThrows(NotFoundException.class,
                 () -> bookingService.create(testBooking));
 
         // Assert: the service reports the missing status.
-        Assertions.assertEquals(
-                "Booking status with name: PENDING not found.",
-                exception.getMessage()
-        );
+        Assertions.assertEquals("Booking status with name: PENDING not found.", exception.getMessage());
 
         // Verify: the booking is not saved without a status.
         Mockito.verify(bookingDao, Mockito.never()).save(Mockito.any(Booking.class));
@@ -235,8 +230,7 @@ public class BookingServiceImplTest {
         // Arrange: mock an existing booking and CANCELLED status.
         BookingStatus cancelledStatus = new BookingStatus(CANCELLED_STATUS_ID, BookingStatusName.CANCELLED);
         Mockito.when(bookingDao.findById(BOOKING_ID)).thenReturn(Optional.of(testBooking));
-        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CANCELLED))
-                .thenReturn(Optional.of(cancelledStatus));
+        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CANCELLED)).thenReturn(Optional.of(cancelledStatus));
 
         // Act: cancel the booking.
         bookingService.cancel(BOOKING_ID);
@@ -250,8 +244,7 @@ public class BookingServiceImplTest {
         // Arrange: mock an existing booking and CONFIRMED status.
         BookingStatus confirmedStatus = new BookingStatus(CONFIRMED_STATUS_ID, BookingStatusName.CONFIRMED);
         Mockito.when(bookingDao.findById(BOOKING_ID)).thenReturn(Optional.of(testBooking));
-        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CONFIRMED))
-                .thenReturn(Optional.of(confirmedStatus));
+        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CONFIRMED)).thenReturn(Optional.of(confirmedStatus));
         Mockito.when(bookingDao.confirmWithSeatReservation(BOOKING_ID, PENDING_STATUS_ID, CONFIRMED_STATUS_ID))
                 .thenReturn(true);
 
@@ -296,8 +289,7 @@ public class BookingServiceImplTest {
     void cancelShouldThrowExceptionWhenCancelledStatusDoesNotExist() {
         // Arrange: mock an existing booking and a missing CANCELLED status.
         Mockito.when(bookingDao.findById(BOOKING_ID)).thenReturn(Optional.of(testBooking));
-        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CANCELLED))
-                .thenReturn(Optional.empty());
+        Mockito.when(bookingStatusDao.findByName(BookingStatusName.CANCELLED)).thenReturn(Optional.empty());
 
         // Act: attempt to cancel the booking.
         NotFoundException exception = Assertions.assertThrows(NotFoundException.class,

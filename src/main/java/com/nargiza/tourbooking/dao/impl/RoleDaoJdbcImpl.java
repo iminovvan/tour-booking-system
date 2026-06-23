@@ -21,7 +21,6 @@ public class RoleDaoJdbcImpl implements RoleDao {
     private static final String FIND_BY_NAME_SQL = "SELECT id, name FROM roles WHERE name = ?";
     private static final String FIND_ALL_SQL = "SELECT id, name FROM roles";
 
-
     public RoleDaoJdbcImpl(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
     }
@@ -95,7 +94,7 @@ public class RoleDaoJdbcImpl implements RoleDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<Role> roles = new ArrayList<>();
 
                 while (rs.next()) {

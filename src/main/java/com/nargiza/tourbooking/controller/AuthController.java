@@ -35,7 +35,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("registration") RegisterRequest request, BindingResult bindingResult) {
+    public String register(@Valid @ModelAttribute("registration") RegisterRequest request,
+            BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             logger.warn("Registration form rejected: {} validation error(s)", bindingResult.getErrorCount());
             return "register";

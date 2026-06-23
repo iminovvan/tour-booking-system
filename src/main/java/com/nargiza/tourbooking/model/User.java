@@ -20,7 +20,8 @@ public class User {
         this.id = id;
     }
 
-    public User(Long id, String firstName, String lastName, String email, String passwordHash, boolean blocked, String phoneNumber, Role role) {
+    public User(Long id, String firstName, String lastName, String email, String passwordHash, boolean blocked,
+            String phoneNumber, Role role) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -97,21 +98,15 @@ public class User {
 
     @Override
     public String toString() {
-        return "User{" +
-                "id=" + id +
-                ", firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", email='" + email + '\'' +
-                ", passwordHash='" + passwordHash + '\'' +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                ", blocked=" + blocked +
-                ", role=" + role +
-                '}';
+        return "User{" + "id=" + id + ", firstName='" + firstName + '\'' + ", lastName='" + lastName + '\''
+                + ", email='" + email + '\'' + ", passwordHash='" + passwordHash + '\'' + ", phoneNumber='"
+                + phoneNumber + '\'' + ", blocked=" + blocked + ", role=" + role + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         User user = (User) o;
         return Objects.equals(id, user.id);
     }

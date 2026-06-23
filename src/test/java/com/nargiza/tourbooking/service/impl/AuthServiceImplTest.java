@@ -25,7 +25,7 @@ public class AuthServiceImplTest {
     private static final String LAST_NAME = "Test";
     private static final String EMAIL = "nargiza@test.com";
     private static final String PHONE = "+77773331010";
-    private static final String RAW_PASSWORD = "password";
+    private static final String RAW_PASSWORD = "Password123!";
     private static final String HASHED_PASSWORD = "hashed";
 
     private UserDao userDao;
@@ -45,8 +45,7 @@ public class AuthServiceImplTest {
         this.authService = new AuthServiceImpl(userDao, roleDao, passwordEncoder);
 
         this.userRole = new Role(ROLE_ID, RoleName.USER);
-        this.testUser = new User(USER_ID, FIRST_NAME, LAST_NAME, EMAIL,
-                HASHED_PASSWORD, false, PHONE, userRole);
+        this.testUser = new User(USER_ID, FIRST_NAME, LAST_NAME, EMAIL, HASHED_PASSWORD, false, PHONE, userRole);
     }
 
     private RegisterRequest createValidRegisterRequest() {
@@ -150,28 +149,31 @@ public class AuthServiceImplTest {
     }
 
     @Test
-    void registerShouldThrowExceptionWhenRoleIsAdmin() {
-        // Arrange: create request with the forbidden ADMIN role.
+    void registerShouldIgnoreSubmittedRoleAndCreateUserRole() {
+        // Arrange: a public request tries to submit ADMIN, but public registration must still create USER.
         RegisterRequest request = createValidRegisterRequest();
         request.setRoleName(RoleName.ADMIN);
 
-        // Arrange: mock DAO behavior.
+        // Arrange: mock the regular USER role and persistence.
         Mockito.when(userDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
         Mockito.when(userDao.findByPhoneNumber(PHONE)).thenReturn(Optional.empty());
+        Mockito.when(roleDao.findByName(RoleName.USER)).thenReturn(Optional.of(userRole));
+        Mockito.when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(HASHED_PASSWORD);
+        Mockito.when(userDao.save(Mockito.any(User.class))).thenReturn(testUser);
 
-        // Act: attempt to register the user.
-        ValidationException exception = Assertions.assertThrows(ValidationException.class,
-                () -> authService.register(request));
+        // Act: register the user.
+        User result = authService.register(request);
 
-        // Assert: the service rejects the ADMIN role.
-        Assertions.assertEquals("User must not have ADMIN role", exception.getMessage());
+        // Assert: the created account has the safe default role.
+        Assertions.assertEquals(RoleName.USER, result.getRole().getName());
 
-        // Verify: registration stops before the role lookup and password encoding.
+        // Verify: ADMIN was never looked up or assigned.
         Mockito.verify(userDao).findByEmail(EMAIL);
         Mockito.verify(userDao).findByPhoneNumber(PHONE);
-        Mockito.verify(roleDao, Mockito.never()).findByName(Mockito.any(RoleName.class));
-        Mockito.verify(passwordEncoder, Mockito.never()).encode(Mockito.anyString());
-        Mockito.verify(userDao, Mockito.never()).save(Mockito.any(User.class));
+        Mockito.verify(roleDao).findByName(RoleName.USER);
+        Mockito.verify(roleDao, Mockito.never()).findByName(RoleName.ADMIN);
+        Mockito.verify(passwordEncoder).encode(RAW_PASSWORD);
+        Mockito.verify(userDao).save(Mockito.any(User.class));
     }
 
     @Test
@@ -238,8 +240,7 @@ public class AuthServiceImplTest {
 
         // Verify: login stops before checking the password.
         Mockito.verify(userDao).findByEmail(EMAIL);
-        Mockito.verify(passwordEncoder, Mockito.never())
-                .matches(Mockito.anyString(), Mockito.anyString());
+        Mockito.verify(passwordEncoder, Mockito.never()).matches(Mockito.anyString(), Mockito.anyString());
     }
 
     @Test
@@ -260,8 +261,7 @@ public class AuthServiceImplTest {
 
         // Verify: login stops before checking the password.
         Mockito.verify(userDao).findByEmail(EMAIL);
-        Mockito.verify(passwordEncoder, Mockito.never())
-                .matches(Mockito.anyString(), Mockito.anyString());
+        Mockito.verify(passwordEncoder, Mockito.never()).matches(Mockito.anyString(), Mockito.anyString());
     }
 
     @Test

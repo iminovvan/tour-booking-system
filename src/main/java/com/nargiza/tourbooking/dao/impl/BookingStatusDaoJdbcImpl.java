@@ -94,7 +94,7 @@ public class BookingStatusDaoJdbcImpl implements BookingStatusDao {
             connection = connectionPool.getConnection();
 
             try (PreparedStatement ps = connection.prepareStatement(FIND_ALL_SQL);
-                 ResultSet rs = ps.executeQuery()) {
+                    ResultSet rs = ps.executeQuery()) {
                 List<BookingStatus> bookingStatuses = new ArrayList<>();
 
                 while (rs.next()) {

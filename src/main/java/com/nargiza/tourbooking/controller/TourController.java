@@ -42,7 +42,6 @@ public class TourController {
 
     @GetMapping("/tours")
     public String findAll(@RequestParam(name = "page", defaultValue = "0") int page, Model model) {
-        // The public catalogue contains only tours approved by an admin.
         PageResult<Tour> tourPage = tourService.findPageByStatus(TourStatusName.APPROVED, page, TOURS_PER_PAGE);
         model.addAttribute("tours", tourPage.getContent());
         model.addAttribute("page", tourPage);
@@ -51,8 +50,7 @@ public class TourController {
 
     @GetMapping("/tours/{id}")
     public String findById(@PathVariable("id") Long id, Authentication authentication, Model model) {
-        Tour tour = tourService.findById(id)
-                .orElseThrow(() -> new NotFoundException("Tour not found."));
+        Tour tour = tourService.findById(id).orElseThrow(() -> new NotFoundException("Tour not found."));
 
         if (!canViewTour(tour, authentication)) {
             throw new AccessDeniedException("You cannot view this tour.");
@@ -65,18 +63,14 @@ public class TourController {
 
     @GetMapping("/tours/new")
     public String showCreateForm(Model model) {
-        // Create empty TourCreateRequest object named "tour" and send it to create-tour.html to render a form.
         model.addAttribute("tour", new TourCreateRequest());
         addCreateTourFormAttributes(model);
         return "create-tour";
     }
 
-    // When manager clicks on Create Tour, web browser sends a new request.
     @PostMapping("/tours")
-    // ModelAttribute tell Spring to create new TourCreateRequest object and set data submitted in the form.
     public String create(@Valid @ModelAttribute("tour") TourCreateRequest request, BindingResult bindingResult,
-                         Authentication authentication, Model model) {
-        // When DTO validation fails, preserve the entered data and show field messages on the same form.
+            Authentication authentication, Model model) {
         if (bindingResult.hasErrors()) {
             addCreateTourFormAttributes(model);
             return "create-tour";
@@ -94,12 +88,11 @@ public class TourController {
         tour.setManager(currentUser(authentication));
         tourService.create(tour);
 
-        return "redirect:/tours"; // Sends manager back to tours page where a new tour should appear.
+        return "redirect:/tours";
     }
 
-    // No model required, since the method changes the data and redirects to another page. No page is rendered.
     @PostMapping("/tours/{id}/approve")
-    public String approve(@PathVariable("id") Long id) { // Spring Security should restrict this to admins.
+    public String approve(@PathVariable("id") Long id) {
         tourService.approve(id);
 
         return "redirect:/tours/" + id;
@@ -114,7 +107,7 @@ public class TourController {
 
     @GetMapping("/manager/tours")
     public String findManagerTours(@RequestParam(name = "page", defaultValue = "0") int page,
-                                   Authentication authentication, Model model) {
+            Authentication authentication, Model model) {
         User manager = currentUser(authentication);
         PageResult<Tour> tourPage = tourService.findPageByManager(manager.getId(), page, TOURS_PER_PAGE);
         model.addAttribute("tours", tourPage.getContent());
@@ -156,7 +149,6 @@ public class TourController {
 
     private void addCreateTourFormAttributes(Model model) {
         model.addAttribute("locations", locationService.findAll());
-        // The browser will not allow the manager to choose today or an earlier date.
         model.addAttribute("earliestStartDate", LocalDate.now().plusDays(1));
     }
 }

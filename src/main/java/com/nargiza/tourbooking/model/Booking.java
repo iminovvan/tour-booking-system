@@ -17,7 +17,8 @@ public class Booking {
 
     }
 
-    public Booking(Long id, User user, Tour tour, BookingStatus status, int bookedSeats, BigDecimal totalPrice, LocalDateTime createdAt) {
+    public Booking(Long id, User user, Tour tour, BookingStatus status, int bookedSeats, BigDecimal totalPrice,
+            LocalDateTime createdAt) {
         this.id = id;
         this.user = user;
         this.tour = tour;
@@ -85,20 +86,14 @@ public class Booking {
 
     @Override
     public String toString() {
-        return "Booking{" +
-                "id=" + id +
-                ", user=" + user +
-                ", tour=" + tour +
-                ", status=" + status +
-                ", bookedSeats=" + bookedSeats +
-                ", totalPrice=" + totalPrice +
-                ", createdAt=" + createdAt +
-                '}';
+        return "Booking{" + "id=" + id + ", user=" + user + ", tour=" + tour + ", status=" + status + ", bookedSeats="
+                + bookedSeats + ", totalPrice=" + totalPrice + ", createdAt=" + createdAt + '}';
     }
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass())
+            return false;
         Booking booking = (Booking) o;
         return Objects.equals(id, booking.id);
     }

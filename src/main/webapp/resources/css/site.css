@@ -15,7 +15,6 @@ body {
     position: relative;
 }
 
-/* Older page navbars render the shared language form beside the container. */
 .site-navbar > form {
     position: absolute;
     right: 1.5rem;

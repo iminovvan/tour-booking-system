@@ -50,8 +50,7 @@ public class AdminUserController {
     }
 
     private User findUser(Long id) {
-        return userService.findById(id)
-                .orElseThrow(() -> new NotFoundException("User not found."));
+        return userService.findById(id).orElseThrow(() -> new NotFoundException("User not found."));
     }
 
     private void preventSelfManagement(User targetUser, Authentication authentication) {

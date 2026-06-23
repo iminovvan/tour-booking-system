@@ -13,7 +13,7 @@ public class DatabaseProperties {
     private final int poolSize;
 
     public DatabaseProperties(String url, String username, String password, int poolSize) {
-        if(poolSize < 1) {
+        if (poolSize < 1) {
             throw new ConnectionPoolException("Pool size should be at least 1");
         }
 
@@ -26,8 +26,7 @@ public class DatabaseProperties {
     public static DatabaseProperties load() {
         Properties properties = new Properties();
 
-        try (InputStream inputStream = DatabaseProperties.class
-                .getClassLoader()
+        try (InputStream inputStream = DatabaseProperties.class.getClassLoader()
                 .getResourceAsStream("application.properties")) {
 
             if (inputStream == null) {
