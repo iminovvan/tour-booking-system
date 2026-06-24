@@ -21,11 +21,27 @@ import org.slf4j.LoggerFactory;
 public class SecurityConfig {
     private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
 
+    /**
+     * Creates the service Spring Security uses to load user account details from the database.
+     *
+     * @param userDao DAO used to find users in the database
+     * @return a user details service that loads users through {@code UserDao}
+     */
     @Bean
     public UserDetailsService userDetailsService(UserDao userDao) {
         return new DatabaseUserDetailsService(userDao);
     }
 
+    /**
+     * Creates the authentication provider used to verify a user's login credentials.
+     *
+     * <p>The provider loads the user by email through the user details service and compares
+     * the submitted password with the stored password hash by using the password encoder.</p>
+     *
+     * @param userDetailsService service used to load user account details
+     * @param passwordEncoder encoder used to verify submitted passwords
+     * @return an authentication provider configured with the user details service and password encoder
+     */
     @Bean
     public DaoAuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder) {
@@ -37,6 +53,23 @@ public class SecurityConfig {
         return provider;
     }
 
+    /**
+     * Creates the security rules for HTTP requests in the application.
+     *
+     * <p>Static resources, the login page, the registration page, and the forbidden page are public.
+     * Creating tours and managing bookings require the {@code MANAGER} role. Creating and viewing
+     * personal bookings require the {@code USER} role. Approving or rejecting tours and all admin
+     * pages require the {@code ADMIN} role. Other requests require the user to be authenticated.</p>
+     *
+     * <p>The method also configures form login. Users log in with their email and password at
+     * {@code /login}. A successful login redirects to {@code /tours}; a failed login redirects to
+     * {@code /login?error}. Users without permission are sent to {@code /error/403}.</p>
+     *
+     * @param http builder used to define HTTP security rules
+     * @param authenticationProvider provider used to authenticate submitted login credentials
+     * @return the configured Spring Security filter chain
+     * @throws Exception if Spring Security cannot build the filter chain
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider authenticationProvider)
             throws Exception {

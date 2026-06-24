@@ -24,6 +24,11 @@ import java.util.Locale;
 @ComponentScan(basePackages = "com.nargiza.tourbooking.controller")
 public class WebMvcConfig implements WebMvcConfigurer {
 
+    /**
+     * Creates the message source used to load application text from message property files.
+     *
+     * @return a message source configured to use the {@code messages} resource bundle with UTF-8 encoding
+     */
     @Bean
     public MessageSource messageSource() {
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
@@ -32,6 +37,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return source;
     }
 
+    /**
+     * Creates the resolver that stores the selected language in the user's session.
+     *
+     * @return a locale resolver with English as the default language
+     */
     @Bean
     public LocaleResolver localeResolver() {
         SessionLocaleResolver resolver = new SessionLocaleResolver();
@@ -39,6 +49,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return resolver;
     }
 
+    /**
+     * Creates the interceptor that changes the current language from the {@code lang} request parameter.
+     *
+     * @return a locale change interceptor configured to use the {@code lang} parameter
+     */
     @Bean
     public LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
@@ -46,6 +61,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return interceptor;
     }
 
+    /**
+     * Creates the Thymeleaf template resolver used to find HTML view templates.
+     *
+     * @return a template resolver configured to load UTF-8 HTML files from {@code /WEB-INF/views/}
+     */
     @Bean
     public SpringResourceTemplateResolver templateResolver() {
         // Tell Thymeleaf where the HTML page templates are located.
@@ -58,6 +78,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return resolver;
     }
 
+    /**
+     * Creates the Thymeleaf template engine used to process HTML templates.
+     *
+     * @param templateResolver resolver that locates the HTML templates
+     * @return a template engine configured with the template resolver and Spring Security dialect
+     */
     @Bean
     public SpringTemplateEngine templateEngine(SpringResourceTemplateResolver templateResolver) {
         SpringTemplateEngine engine = new SpringTemplateEngine();
@@ -67,6 +93,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return engine;
     }
 
+    /**
+     * Creates the view resolver that renders Thymeleaf templates as HTTP responses.
+     *
+     * @param templateEngine template engine used to process view templates
+     * @return a UTF-8 Thymeleaf view resolver
+     */
     @Bean
     public ThymeleafViewResolver viewResolver(SpringTemplateEngine templateEngine) {
         ThymeleafViewResolver resolver = new ThymeleafViewResolver();
@@ -76,11 +108,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
         return resolver;
     }
 
+    /**
+     * Registers the location used to serve static resources, such as CSS and JavaScript files.
+     *
+     * @param registry registry where static resource handlers are added
+     */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
     }
 
+    /**
+     * Registers the interceptor that changes the current language from the request.
+     *
+     * @param registry registry where MVC interceptors are added
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
