@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Tour Booking System
 
 A server-rendered web application for discovering, managing, and booking tours. Built as a Java capstone project with Spring MVC, JDBC, PostgreSQL, Thymeleaf, and Spring Security.
